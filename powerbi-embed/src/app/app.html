@@ -1,6 +1,16 @@
 <header>
   <h1>Workflow analytics</h1>
   <span class="status">{{ status() }}</span>
+  @if (view() === 'report') {
+    <nav class="switch" aria-label="View">
+      <button type="button" [attr.aria-current]="tab() === 'report' ? 'page' : null" (click)="tab.set('report')">
+        Report
+      </button>
+      <button type="button" [attr.aria-current]="tab() === 'monitor' ? 'page' : null" (click)="tab.set('monitor')">
+        Pipeline monitor
+      </button>
+    </nav>
+  }
   <span class="account">
     @if (user()) {
       <span class="user">{{ user() }}</span>
@@ -63,7 +73,11 @@
 } @else if (view() === 'starting') {
   <main class="landing"><p class="note">{{ status() }}</p></main>
 } @else {
-  <section class="toolbar">
+  @if (tab() === 'monitor') {
+    <app-route-monitor />
+  }
+  <!-- Hidden, not removed, while the monitor shows: the embedded report keeps its state and does not reload. -->
+  <section class="toolbar" [hidden]="tab() !== 'report'">
     <label>
       Workflow type
       <select #wt (change)="filterWorkflowType(wt.value)">
@@ -84,7 +98,12 @@
     <span class="hint">Select a workflow row in the report to open its live timeline.</span>
   </section>
 
-  <main class="workspace" [class.with-drawer]="selectedWorkflowId()">
+  <main
+    class="workspace"
+    [class.with-drawer]="selectedWorkflowId()"
+    [class.with-log]="logOpen()"
+    [hidden]="tab() !== 'report'"
+  >
     @if (stub) {
       <app-stub-report class="report-frame" (dataSelected)="onDataSelected($event)" />
     } @else if (embedConfig(); as config) {
@@ -113,14 +132,28 @@
           (showInReport)="showInReport($event)"
         />
       }
-      <details class="log" [open]="!selectedWorkflowId()">
-        <summary>Event log ({{ events().length }})</summary>
-        <ol>
+      <section class="log" [class.open]="logOpen()">
+        <h2>
+          <button
+            type="button"
+            [attr.aria-expanded]="logOpen()"
+            aria-controls="event-log"
+            [title]="logOpen() ? 'Close the event log' : 'Open the event log'"
+            (click)="logOpen.set(!logOpen())"
+          >
+            <span class="chevron" aria-hidden="true"></span>
+            <span class="label">Event log</span>
+            <span class="count">{{ events().length }}</span>
+          </button>
+        </h2>
+        <ol id="event-log" [hidden]="!logOpen()">
           @for (e of events(); track $index) {
             <li><span class="t">{{ e.time }}</span> <b>{{ e.name }}</b> {{ e.detail }}</li>
+          } @empty {
+            <li class="none">Nothing yet.</li>
           }
         </ol>
-      </details>
+      </section>
     </aside>
   </main>
 }

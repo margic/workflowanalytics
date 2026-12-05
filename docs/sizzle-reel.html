@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Workflow Transitions to Power BI — Sizzle Reel v4</title>
+<title>Workflow Transitions to Power BI — Sizzle Reel v5</title>
 <style>
   @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap');
   :root{
@@ -87,26 +87,40 @@
   .flowslow{stroke-dasharray:6 10;animation:dash 1.8s linear infinite}
   @keyframes dash{to{stroke-dashoffset:-32}}
 
-  /* demo */
-  .shell{background:var(--panel2);border:1px solid var(--line2);border-radius:12px;overflow:hidden}
-  .shellbar{background:var(--panel);padding:8px 14px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;font-size:11px;align-items:center}
-  .shellgrid{display:grid;grid-template-columns:7fr 5fr;min-height:400px}
-  .pane{padding:16px}
-  .kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0}
-  .kpi{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:8px 10px}
-  .kpi div:first-child{font-size:10px;color:var(--muted)} .kpi div:last-child{font-size:17px;font-weight:700}
-  .row{width:100%;display:grid;grid-template-columns:86px 1fr 128px 92px;gap:8px;align-items:center;text-align:left;padding:9px 11px;border-radius:8px;background:var(--panel);border:1px solid var(--line);font-size:11.5px;margin-top:7px;transition:all .2s}
-  .row:hover,.row.sel{border-color:rgba(251,191,36,.7);background:#172033}
-  .badge{font-size:10px;font-weight:700;padding:2px 6px;border-radius:4px;justify-self:start}
-  .b-ok{background:rgba(52,211,153,.18);color:#6ee7b7} .b-bad{background:rgba(251,113,133,.18);color:#fda4af} .b-run{background:rgba(56,189,248,.18);color:#7dd3fc}
-  .tl{list-style:none;margin-top:10px;border-left:2px solid var(--line2);margin-left:6px}
-  .tl li{position:relative;padding:0 0 11px 16px;font-size:11px;line-height:1.45}
-  .tl li::before{content:"";position:absolute;left:-6px;top:3px;width:10px;height:10px;border-radius:50%;background:var(--teal);border:2px solid var(--panel2)}
-  .tl li.end::before{background:var(--amber)}
-  .tabs{display:flex;gap:6px;margin-top:10px;font-size:10.5px}
-  .tabs span,.tabs button{padding:3px 9px;border-radius:5px;border:1px solid var(--line);color:var(--dim);background:var(--panel)}
-  .tabs button{color:var(--soft);font-size:inherit} .tabs button.on{border-color:var(--amber);color:#fcd34d;background:rgba(251,191,36,.1)}
-  .row.hidden{display:none}
+  /* screenshots of the running prototype */
+  .shots{display:flex;flex-direction:column;gap:8px;min-height:0}
+  .shottabs{display:flex;gap:6px;align-items:center;font-size:11px}
+  .shottabs button{padding:4px 11px;border-radius:6px;border:1px solid var(--line);background:var(--panel);color:var(--soft)}
+  .shottabs button.on{border-color:var(--amber);color:#fcd34d;background:rgba(251,191,36,.1)}
+  .shottabs span{margin-left:auto;color:var(--muted)}
+  .frame{flex:none;border:1px solid var(--line2);border-radius:10px;overflow:hidden;background:var(--panel2);line-height:0}
+  .frame img{width:100%;height:auto;display:block}
+  .caption{font-size:12px;line-height:1.5;color:var(--soft);min-height:36px}
+
+  /* metadata-driven extraction animation */
+  .mx{display:grid;grid-template-columns:340px 1fr 350px;gap:14px;align-items:stretch;height:384px}
+  .mx .code{font-size:10.5px;line-height:1.55}
+  .mx .ln{display:block;white-space:pre;padding:0 5px;margin:0 -5px;border-radius:4px;transition:background .3s,color .3s,opacity .5s}
+  .mx .ln.hl{background:rgba(251,191,36,.18);color:#fde68a}
+  .mx .ln.used{background:rgba(52,211,153,.12)}
+  .mx .ln.drop{opacity:.32;text-decoration:line-through}
+  .mx .ttl b{font-weight:700;transition:color .3s}
+  .mx .ttl b.hl{color:#fcd34d}
+  .mx .sec{display:block;margin-top:5px;font-size:9.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim)}
+  .mx .prow{display:grid;grid-template-columns:122px 46px 1fr;padding:0 5px;margin:0 -5px;border-radius:4px;transition:background .3s}
+  .mx .prow.hl{background:rgba(251,191,36,.18)}
+  .mx .prow .ty{color:var(--dim)}
+  .mx .prow .val{color:var(--dim)}
+  .mx .prow .val.set{color:#6ee7b7;animation:mxpop .45s ease-out}
+  .mx .prow.fixed .col,.mx .prow.fixed .val.set{color:var(--muted);animation:none}
+  @keyframes mxpop{0%{transform:scale(1.25);color:#fde68a}100%{transform:none}}
+  .mxchip{position:absolute;z-index:5;padding:0 7px;border-radius:5px;background:var(--amber);color:#020617;font-size:10.5px;font-weight:700;line-height:1.55;
+    pointer-events:none;transition:transform .6s cubic-bezier(.55,0,.2,1);box-shadow:0 0 14px rgba(251,191,36,.55)}
+  .mxsteps{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
+  .mxsteps div{padding:6px 10px;border:1px solid var(--line);border-radius:8px;font-size:11px;line-height:1.4;color:var(--muted);background:var(--panel);transition:all .3s}
+  .mxsteps div b{color:inherit}
+  .mxsteps div.on{border-color:var(--amber);color:#fde68a;background:rgba(251,191,36,.1)}
+  @media (prefers-reduced-motion:reduce){.mxchip{display:none}.mx .prow .val.set{animation:none}}
 </style>
 </head>
 <body>
@@ -116,7 +130,7 @@
     <div class="brand"><span class="dot"></span><span>Workflow Analytics PoC</span><span class="chip mono">Event Hubs → Camel → Parquet → Power BI</span></div>
     <div class="topright">
       <button id="btnAutoplay" onclick="toggleAutoplay()"><span id="autoplayDot"></span><span id="autoplayLabel">Auto-Play Reel</span></button>
-      <span id="slideCounter" class="mono">01 / 11</span>
+      <span id="slideCounter" class="mono">01 / 14</span>
     </div>
   </div>
 
@@ -522,7 +536,28 @@
     </div>
   </section>
 
-  <!-- 8 POWER BI MODEL -->
+  <!-- 8 METADATA-DRIVEN EXTRACTION -->
+  <section class="slide" id="mxSlide" data-duration="21000">
+    <div class="head" style="margin-bottom:8px">
+      <span class="eyebrow purple">Metadata-driven extraction</span>
+      <h2>The definition tells route 1 what to copy</h2>
+      <p class="sub">The extractor has no field list of its own. For each event it looks up the workflow definition, and copies only the variables that definition declares into the columns the shared catalogue names.</p>
+    </div>
+    <div class="shottabs" id="mxTabs" style="margin-bottom:8px"></div>
+    <div class="mx mono">
+      <div class="code"><div class="ttl"><span class="sky">Event from Event Hubs</span><span class="dim">JSON</span></div><div id="mxEvent"></div></div>
+      <div class="code"><div class="ttl"><b class="purple" id="mxFile"></b><span class="dim">abridged</span></div><div id="mxDef"></div></div>
+      <div class="code"><div class="ttl"><span class="green">Landing Parquet row</span><span class="dim" id="mxDomain"></span></div><div id="mxRow"></div></div>
+    </div>
+    <div class="mxsteps" id="mxSteps">
+      <div><b>1 · Look up.</b> Find the definition by workflow type and version.</div>
+      <div><b>2 · Copy.</b> Each declared variable goes to its catalogue column, in that column's type.</div>
+      <div><b>3 · Outcome.</b> Read it from the variable the definition names.</div>
+      <div><b>4 · Leave the rest.</b> The payload is never copied; it stays in Cosmos DB.</div>
+    </div>
+  </section>
+
+  <!-- 9 POWER BI MODEL -->
   <section class="slide">
     <div class="head">
       <span class="eyebrow amber">Power BI semantic model</span>
@@ -598,56 +633,49 @@
     </div>
   </section>
 
-  <!-- 9 DEMO -->
+  <!-- 10 SCREENSHOTS: REPORT -->
   <section class="slide">
-    <div class="head" style="display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:10px">
-      <div><span class="eyebrow amber">Mock of the running prototype</span><h2>Click a workflow, see its live timeline</h2></div>
-      <span class="pill" style="font-weight:600;letter-spacing:0">Click a row, then Show in report · illustrative data</span>
+    <div class="head" style="margin-bottom:8px">
+      <span class="eyebrow amber">Screenshots of the prototype</span>
+      <h2>The report, embedded in the Angular app</h2>
+      <p class="sub">The Power BI report reads the Parquet files the pipeline wrote. The app applies its own dark theme when it embeds the report.</p>
     </div>
-    <div class="shell">
-      <div class="shellbar">
-        <div><span style="padding:1px 6px;border-radius:4px;background:rgba(239,68,68,.2);color:#f87171;font-weight:700">NG</span>&nbsp; <b>Workflow Operations Portal</b> <span class="dim">/</span> <span class="sky">Analytics</span></div>
-        <div class="mono muted">Signed in with Entra ID</div>
-      </div>
-      <div class="shellgrid">
-        <div class="pane" style="border-right:1px solid var(--line);background:rgba(15,23,42,.4)">
-          <div style="display:flex;justify-content:space-between;align-items:center">
-            <div><div class="eyebrow amber" style="font-size:10px">Embedded Power BI report</div><div style="font-size:13px;font-weight:600">loan-origination · last 30 days</div></div>
-            <span class="mono" style="font-size:10.5px;background:var(--line);padding:3px 8px;border-radius:4px;color:var(--soft)">Import mode</span>
-          </div>
-          <div class="tabs" id="tabs">
-            <span>Overview</span><span>Outcomes</span><span>Time in state</span>
-            <button id="tabList" class="on" onclick="showPage('list')">Workflows</button>
-            <button id="tabDetail" onclick="showPage('detail')">Workflow detail</button>
-          </div>
-          <div class="kpis">
-            <div class="kpi"><div>Workflows started</div><div>29,640</div></div>
-            <div class="kpi"><div>Broker channel → declined</div><div class="rose">1,204</div></div>
-            <div class="kpi"><div>Longest wait</div><div class="sky">Manual review</div></div>
-          </div>
-          <div class="note" id="pageNote"></div>
-          <button class="row sel" onclick="inspect('CR-90412',this)"><span class="mono sky" style="font-weight:700">CR-90412</span><span>HELOC · Broker</span><span class="mono muted">MANUAL_REVIEW</span><span class="badge b-run">IN PROGRESS</span></button>
-          <button class="row" onclick="inspect('CR-90488',this)"><span class="mono sky" style="font-weight:700">CR-90488</span><span>Mortgage · Broker</span><span class="mono muted">CLOSED</span><span class="badge b-bad">DECLINED</span></button>
-          <button class="row" onclick="inspect('CR-90501',this)"><span class="mono sky" style="font-weight:700">CR-90501</span><span>HELOC · Direct</span><span class="mono muted">CLOSED</span><span class="badge b-ok">APPROVED</span></button>
-        </div>
-        <div class="pane">
-          <div style="display:flex;justify-content:space-between;align-items:center">
-            <span class="eyebrow teal" style="font-size:10px">Live workflow timeline · Cosmos DB</span>
-            <span class="mono" style="font-size:10px;padding:2px 7px;border-radius:4px;background:rgba(45,212,191,.15);color:#5eead4">single-partition query</span>
-          </div>
-          <div class="mono" id="tlQuery" style="font-size:10.5px;color:var(--muted);margin-top:8px;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:6px 8px"></div>
-          <ul class="tl mono" id="tl"></ul>
-          <div style="display:flex;gap:8px;align-items:center;margin-bottom:8px">
-            <button class="navbtn" onclick="showPage('detail')">Show in report</button>
-            <span class="note" style="margin:0">Filters the report to this workflow and opens Workflow detail.</span>
-          </div>
-          <div class="note" style="border-top:1px solid var(--line);padding-top:8px">Angular passes the id to the backend API, which reads every event for that workflow from one Cosmos partition. Power BI never touches Cosmos.</div>
-        </div>
-      </div>
+    <div class="shots" data-shots="report" style="width:930px;margin:0 auto">
+      <div class="shottabs"></div>
+      <div class="frame"><img alt="" /></div>
+      <p class="caption"></p>
     </div>
   </section>
 
-  <!-- 10 PROTOTYPE -->
+  <!-- 11 SCREENSHOTS: DRILL-DOWN -->
+  <section class="slide">
+    <div class="head" style="margin-bottom:8px">
+      <span class="eyebrow teal">Screenshots of the prototype</span>
+      <h2>Click a workflow, see its live timeline</h2>
+      <p class="sub">From a row in the report to one workflow's events in Cosmos DB, and back to the same workflow in the lake.</p>
+    </div>
+    <div class="shots" data-shots="drill" style="width:930px;margin:0 auto">
+      <div class="shottabs"></div>
+      <div class="frame"><img alt="" /></div>
+      <p class="caption"></p>
+    </div>
+  </section>
+
+  <!-- 12 SCREENSHOTS: OPERATE -->
+  <section class="slide">
+    <div class="head" style="margin-bottom:8px">
+      <span class="eyebrow green">Screenshots of the prototype</span>
+      <h2>Start page and pipeline monitor</h2>
+      <p class="sub">No sign-in is needed to see whether the pipeline is running and what each Camel route is doing.</p>
+    </div>
+    <div class="shots" data-shots="operate" style="width:740px;margin:0 auto">
+      <div class="shottabs"></div>
+      <div class="frame"><img alt="" /></div>
+      <p class="caption"></p>
+    </div>
+  </section>
+
+  <!-- 13 PROTOTYPE -->
   <section class="slide">
     <div class="head">
       <span class="eyebrow green">Feasibility prototype</span>
@@ -669,7 +697,7 @@
         <ul>
           <li><b>Read path verified:</b> ZSTD Parquet loads unchanged in Desktop and the Service; on the first sample every measure matched the files.</li>
           <li><b>Six report pages:</b> Overview, Outcomes, Time in state, Workflows, Workflow detail, and the original check table.</li>
-          <li><b>Live run:</b> 622 workflows and 1,571 transitions after a Desktop refresh; 127 SLA breaches, 6 invalid transitions.</li>
+          <li><b>Live run:</b> 974 workflows and 2,297 transitions at the latest refresh; 165 SLA breaches, 6 invalid transitions.</li>
           <li>Report and model are text files in the repository.</li>
         </ul>
       </div>
@@ -677,6 +705,7 @@
         <h3 class="amber">Angular drill-down, working</h3>
         <ul>
           <li>Report renders after Entra sign-in; no secret in the app.</li>
+            <li>A start page with sign-in and sign-out, and a monitor page for the Camel routes.</li>
           <li>A row on Workflows raises <span class="mono">dataSelected</span>; the drawer shows that workflow's transitions from one Cosmos partition.</li>
           <li>"Show in report" filters the report and opens Workflow detail: the same transitions, from the lake.</li>
         </ul>
@@ -688,7 +717,7 @@
     </div>
   </section>
 
-  <!-- 11 ROADMAP -->
+  <!-- 14 ROADMAP -->
   <section class="slide">
     <div class="head" style="margin-bottom:26px">
       <span class="eyebrow sky">After the PoC</span>
@@ -736,6 +765,7 @@
   const total = slides.length;
   let current = 0, autoplay = false, timer = null, progress = 0;
   const DURATION = 9000;
+  const slideTime = () => +slides[current].dataset.duration || DURATION;
   const dots = document.getElementById('dots');
   slides.forEach((_, i) => { const b = document.createElement('button'); b.onclick = () => goToSlide(i); b.setAttribute('aria-label','Slide ' + (i+1)); dots.appendChild(b); });
 
@@ -744,6 +774,7 @@
     [...dots.children].forEach((d, i) => d.classList.toggle('on', i === current));
     document.getElementById('slideCounter').textContent = String(current+1).padStart(2,'0') + ' / ' + String(total).padStart(2,'0');
     progress = 0; document.getElementById('autoplayBar').style.width = '0%';
+    document.dispatchEvent(new CustomEvent('slidechange', { detail: slides[current] }));
   }
   function goToSlide(i){ current = (i + total) % total; updateUI(); }
   function nextSlide(){ goToSlide(current + 1); }
@@ -755,8 +786,8 @@
     clearInterval(timer);
     if (autoplay) timer = setInterval(() => {
       progress += 100;
-      document.getElementById('autoplayBar').style.width = (progress / DURATION * 100) + '%';
-      if (progress >= DURATION) nextSlide();
+      document.getElementById('autoplayBar').style.width = (progress / slideTime() * 100) + '%';
+      if (progress >= slideTime()) nextSlide();
     }, 100);
     else { progress = 0; document.getElementById('autoplayBar').style.width = '0%'; }
   }
@@ -765,64 +796,193 @@
     if (e.key === 'ArrowLeft') prevSlide();
   });
 
-  // Demo: timeline drawer
-  const timelines = {
-    'CR-90412': [
-      ['09:10:41','APPLICATION_SUBMITTED','— → INTAKE',''],
-      ['09:12:03','INTAKE_COMPLETED','INTAKE → CREDIT_CHECK','1m 22s in INTAKE'],
-      ['09:12:06','CREDIT_CHECK_FAILED','CREDIT_CHECK → MANUAL_REVIEW','3s in CREDIT_CHECK'],
-      ['now','waiting','in MANUAL_REVIEW','outcome not yet set', true]
-    ],
-    'CR-90488': [
-      ['Mon 14:02','APPLICATION_SUBMITTED','— → INTAKE',''],
-      ['Mon 14:09','INTAKE_COMPLETED','INTAKE → CREDIT_CHECK','7m in INTAKE'],
-      ['Mon 14:09','CREDIT_CHECK_PASSED','CREDIT_CHECK → UNDERWRITING','4s in CREDIT_CHECK'],
-      ['Wed 10:30','UNDERWRITING_DECIDED','UNDERWRITING → CLOSED','1d 20h in UNDERWRITING · decisionResult = DECLINED', true]
-    ],
-    'CR-90501': [
-      ['Tue 11:15','APPLICATION_SUBMITTED','— → INTAKE',''],
-      ['Tue 11:18','INTAKE_COMPLETED','INTAKE → CREDIT_CHECK','3m in INTAKE'],
-      ['Tue 11:18','CREDIT_CHECK_PASSED','CREDIT_CHECK → UNDERWRITING','2s in CREDIT_CHECK'],
-      ['Tue 15:40','UNDERWRITING_DECIDED','UNDERWRITING → CLOSED','4h 22m in UNDERWRITING · decisionResult = APPROVED', true]
-    ]
-  };
-  // Demo: report pages. "Workflow detail" is the Workflows page filtered to the selected controlRecordId.
-  let selectedId = null, page = 'list';
-  function showPage(p){
-    page = p;
-    document.getElementById('tabList').classList.toggle('on', p === 'list');
-    document.getElementById('tabDetail').classList.toggle('on', p === 'detail');
-    document.querySelectorAll('.row').forEach(r => r.classList.toggle('hidden', p === 'detail' && !r.classList.contains('sel')));
-    const note = document.getElementById('pageNote');
-    note.textContent = '';
-    if (p === 'detail') {
-      note.append('Angular applied a filter on ');
-      const m = document.createElement('span'); m.className = 'mono amber'; m.textContent = "controlRecordId = '" + selectedId + "'";
-      note.append(m, '. This page shows that workflow from the lake; the drawer shows it live from Cosmos.');
-    } else {
-      note.append('Workflow table visual. Selecting a row raises ');
-      const m = document.createElement('span'); m.className = 'mono amber'; m.textContent = 'dataSelected';
-      note.append(m, ' with its controlRecordId.');
-    }
-  }
-  function inspect(id, btn){
-    selectedId = id;
-    document.querySelectorAll('.row').forEach(r => r.classList.remove('sel'));
-    if (btn) btn.classList.add('sel');
-    showPage(page === 'detail' ? 'list' : page);
-    document.getElementById('tlQuery').textContent = "SELECT * FROM c WHERE c.controlRecordId = '" + id + "' ORDER BY c.timestamp";
-    const tl = document.getElementById('tl'); tl.textContent = '';
-    timelines[id].forEach(([t, ev, move, note, end]) => {
-      const li = document.createElement('li'); if (end) li.className = 'end';
-      const a = document.createElement('div'); a.innerHTML = '<span class="dim"></span> <b></b>';
-      a.children[0].textContent = t; a.children[1].textContent = ev;
-      const b = document.createElement('div'); b.className = 'teal'; b.textContent = move;
-      li.append(a, b);
-      if (note) { const c = document.createElement('div'); c.className = 'muted'; c.textContent = note; li.append(c); }
-      tl.appendChild(li);
+  // Metadata-driven extraction: the same extractor run against two workflow definitions.
+  // Definitions and catalogue columns are the prototype's own; the account-opening event values are illustrative.
+  const MX = [
+    { label: 'Loan origination v7', file: 'loan-origination-v7.yaml', type: 'loan-origination', version: 7, domain: 'lending',
+      id: 'CR-633216', eventType: 'UNDERWRITING_DECIDED', from: 'UNDERWRITING', to: 'CLOSED',
+      vars: [['borrowerId', '"C-0147"'], ['salesChannel', '"BROKER"'], ['productCode', '"HELOC"'], ['purpose', '"REFINANCE"'], ['requestedAmount', '23000'], ['decisionResult', '"WITHDRAWN"']],
+      outcome: 'decisionResult', requiredAt: 'CLOSED', values: 'APPROVED, DECLINED, WITHDRAWN',
+      dims: [['borrowerId', 'customerNumber'], ['salesChannel', 'channel'], ['productCode', 'product'], ['purpose', 'loanPurpose'], ['requestedAmount', 'amount']],
+      columns: [['customerNumber', 'string'], ['channel', 'string'], ['product', 'string'], ['loanPurpose', 'string'], ['amount', 'long']] },
+    { label: 'Account opening v3', file: 'account-opening-v3.yaml', type: 'account-opening', version: 3, domain: 'onboarding',
+      id: 'CR-481907', eventType: 'ACCOUNT_CREATED', from: 'ACCOUNT_SETUP', to: 'DONE',
+      vars: [['custNo', '"C-0921"'], ['channel', '"MOBILE"'], ['kyc', '"ENHANCED"'], ['branchCode', '"BR-014"'], ['result', '"OPENED"']],
+      outcome: 'result', requiredAt: 'DONE, ABANDONED', values: 'OPENED, REJECTED, ABANDONED',
+      dims: [['custNo', 'customerNumber'], ['channel', 'channel'], ['kyc', 'kycLevel'], ['branchCode', 'branch']],
+      columns: [['customerNumber', 'string'], ['channel', 'string'], ['kycLevel', 'string'], ['branch', 'string']] },
+  ];
+  const mxSlide = document.getElementById('mxSlide');
+  const mxStill = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let mxRun = 0, mxPick = 0;
+  const mxEl = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+  const mxUnquote = v => v.replace(/^"|"$/g, '');
+
+  function mxRender(w) {
+    const ev = document.getElementById('mxEvent'), def = document.getElementById('mxDef'), row = document.getElementById('mxRow');
+    ev.replaceChildren(); def.replaceChildren(); row.replaceChildren();
+    document.getElementById('mxFile').textContent = w.file;
+    document.getElementById('mxDomain').textContent = 'domain=' + w.domain;
+    const refs = { ev: {}, def: {}, row: {}, drop: [] };
+    // Appends one line of key and value; returns the line, with the value's span on it.
+    const line = (parent, indent, key, value, tail = '', quoteKey = false) => {
+      const l = mxEl('span', 'ln');
+      l.append(indent, mxEl('span', 'k', quoteKey ? '"' + key + '"' : key), ': ');
+      l.value = mxEl('span', /^[0-9]/.test(value) ? 'n' : 's', value);
+      l.append(l.value, tail);
+      parent.append(l);
+      return l;
+    };
+    const plain = (parent, text, cls = 'ln') => { const l = mxEl('span', cls, text); parent.append(l); return l; };
+
+    plain(ev, '{');
+    line(ev, '  ', 'controlRecordId', '"' + w.id + '"', ',', true);
+    refs.ev.type = line(ev, '  ', 'workflowType', '"' + w.type + '"', ',', true);
+    refs.ev.version = line(ev, '  ', 'definitionVersion', String(w.version), ',', true);
+    line(ev, '  ', 'eventType', '"' + w.eventType + '"', ',', true);
+    line(ev, '  ', 'fromState', '"' + w.from + '"', ',', true);
+    line(ev, '  ', 'toState', '"' + w.to + '"', ',', true);
+    plain(ev, '  "variables": {');
+    w.vars.forEach(([k, v], i) => { refs.ev[k] = line(ev, '    ', k, v, i < w.vars.length - 1 ? ',' : '', true); });
+    plain(ev, '  },');
+    refs.drop.push(plain(ev, '  "payload": {'), plain(ev, '    "documentImage": "base64…",'), plain(ev, '    "internalNotes": "…"'), plain(ev, '  }'));
+    plain(ev, '}');
+
+    plain(def, 'workflow:').firstChild.parentNode.classList.add('k');
+    refs.def.type = line(def, '  ', 'type', w.type);
+    refs.def.version = line(def, '  ', 'version', String(w.version));
+    line(def, '  ', 'domain', w.domain);
+    plain(def, 'analytics:').classList.add('k');
+    plain(def, '  outcome:').classList.add('k');
+    refs.def.outcome = line(def, '    ', 'variable', w.outcome);
+    line(def, '    ', 'requiredAt', '[' + w.requiredAt + ']');
+    line(def, '    ', 'values', '[' + w.values + ']');
+    plain(def, '  dimensions:').classList.add('k');
+    w.dims.forEach(([variable, column]) => {
+      const l = mxEl('span', 'ln');
+      l.append('    - { ', mxEl('span', 'k', 'variable'), ': ', mxEl('span', 's', variable), ', ', mxEl('span', 'k', 'column'), ': ', mxEl('span', 's', column), ' }');
+      def.append(l); refs.def[variable] = l;
     });
+
+    const prow = (column, type, value, fixed) => {
+      const r = mxEl('div', 'prow' + (fixed ? ' fixed' : ''));
+      r.value = mxEl('span', 'val' + (fixed ? ' set' : ''), value);
+      r.append(mxEl('span', 'col', column), mxEl('span', 'ty', type), r.value);
+      row.append(r); refs.row[column] = r; return r;
+    };
+    row.append(mxEl('span', 'sec', 'Built in, on every row'));
+    prow('controlRecordId', 'string', w.id, true);
+    prow('toState', 'string', w.to, true);
+    plain(row, '+ 10 more: keys, states, times', 'ln c');
+    row.append(mxEl('span', 'sec', 'Catalogue: core, same in every domain'));
+    w.columns.slice(0, 2).forEach(([c, t]) => prow(c, t, '·'));
+    row.append(mxEl('span', 'sec', 'Catalogue: ' + w.domain + ' only'));
+    w.columns.slice(2).forEach(([c, t]) => prow(c, t, '·'));
+    row.append(mxEl('span', 'sec', 'From the outcome block'));
+    prow('outcome', 'string', '·');
+    prow('qualityFlag', 'string', '·');
+    return refs;
   }
-  inspect('CR-90412', document.querySelector('.row'));
+
+  const mxStep = n => [...document.getElementById('mxSteps').children].forEach((d, i) => d.classList.toggle('on', i === n));
+  const mxSet = (r, text) => { r.value.textContent = text; r.value.classList.add('set'); };
+
+  // Moves a copy of a value from the event to its cell in the row.
+  function mxFly(from, to, text) {
+    const scale = mxSlide.getBoundingClientRect().width / mxSlide.offsetWidth || 1;
+    const base = mxSlide.getBoundingClientRect(), a = from.getBoundingClientRect(), b = to.getBoundingClientRect();
+    const chip = mxEl('span', 'mxchip mono', text);
+    chip.style.left = (a.left - base.left) / scale + 'px';
+    chip.style.top = (a.top - base.top) / scale + 'px';
+    mxSlide.append(chip);
+    chip.getBoundingClientRect();
+    chip.style.transform = 'translate(' + (b.left - a.left) / scale + 'px,' + (b.top - a.top) / scale + 'px)';
+    return new Promise(done => setTimeout(() => { chip.remove(); done(); }, 620));
+  }
+
+  async function mxPlay(run) {
+    const pause = ms => new Promise((ok, stop) => setTimeout(() => run === mxRun ? ok() : stop(new Error('stopped')), ms));
+    try {
+      for (;;) {
+        const w = MX[mxPick], r = mxRender(w);
+        [...document.getElementById('mxTabs').querySelectorAll('button')].forEach((b, i) => b.classList.toggle('on', i === mxPick));
+        const copy = async (variable, target) => {
+          r.ev[variable].classList.add('hl'); r.def[variable === w.outcome ? 'outcome' : variable].classList.add('hl'); target.classList.add('hl');
+          await pause(380);
+          const text = mxUnquote(r.ev[variable].value.textContent);
+          await mxFly(r.ev[variable].value, target.value, text); await pause(0);
+          mxSet(target, text);
+          [r.ev[variable], r.def[variable === w.outcome ? 'outcome' : variable]].forEach(l => l.classList.replace('hl', 'used'));
+          target.classList.remove('hl');
+          await pause(260);
+        };
+        mxStep(-1); await pause(700);
+        mxStep(0);
+        r.ev.type.classList.add('hl'); r.ev.version.classList.add('hl'); await pause(800);
+        r.def.type.classList.add('hl'); r.def.version.classList.add('hl'); document.getElementById('mxFile').classList.add('hl'); await pause(1300);
+        [r.ev.type, r.ev.version, r.def.type, r.def.version, document.getElementById('mxFile')].forEach(l => l.classList.remove('hl'));
+        mxStep(1);
+        for (const [variable, column] of w.dims) await copy(variable, r.row[column]);
+        mxStep(2); await pause(300);
+        await copy(w.outcome, r.row.outcome);
+        mxStep(3); await pause(300);
+        r.drop.forEach(l => l.classList.add('drop'));
+        mxSet(r.row.qualityFlag, 'null: nothing wrong');
+        await pause(2600);
+        mxPick = (mxPick + 1) % MX.length;
+      }
+    } catch (stopped) { /* the slide was left, or another definition was picked */ }
+  }
+
+  // Without motion: the finished row for the picked definition.
+  function mxShowResult() {
+    const w = MX[mxPick], r = mxRender(w);
+    [...document.getElementById('mxTabs').querySelectorAll('button')].forEach((b, i) => b.classList.toggle('on', i === mxPick));
+    w.dims.forEach(([variable, column]) => { mxSet(r.row[column], mxUnquote(r.ev[variable].value.textContent)); r.ev[variable].classList.add('used'); r.def[variable].classList.add('used'); });
+    mxSet(r.row.outcome, mxUnquote(r.ev[w.outcome].value.textContent)); r.ev[w.outcome].classList.add('used'); r.def.outcome.classList.add('used');
+    r.drop.forEach(l => l.classList.add('drop')); mxSet(r.row.qualityFlag, 'null: nothing wrong');
+  }
+  function mxStart() {
+    mxRun++; mxSlide.querySelectorAll('.mxchip').forEach(c => c.remove());
+    if (mxStill) mxShowResult(); else mxPlay(mxRun);
+  }
+  MX.forEach((w, i) => { const b = mxEl('button', '', w.label); b.onclick = () => { mxPick = i; mxStart(); }; document.getElementById('mxTabs').append(b); });
+  document.getElementById('mxTabs').append(mxEl('span', '', 'One extractor · two definitions · two different rows'));
+  mxShowResult();
+  document.addEventListener('slidechange', e => { if (e.detail === mxSlide) { mxPick = 0; mxStart(); } else { mxRun++; } });
+
+  // Screenshots of the running prototype, taken 5 December 2026 with synthetic workflow data.
+  const SHOTS = {
+    report: [
+      ['Overview', 'screenshots/report-overview.jpg', 'Screenshot of the Overview report page: workflow counts, starts per day by type, outcomes and current states',
+       'Overview: 974 workflows started, 280 in progress, 31% failure rate. The toolbar buttons change report pages, and the workflow-type selector filters the report from Angular.'],
+      ['Time in state', 'screenshots/report-time-in-state.jpg', 'Screenshot of the Time in state report page: average hours in each state and SLA breaches by state',
+       'Time in state: where workflows wait, and which states breach their SLA. The thresholds come from the workflow definitions, not from report formulas.'],
+    ],
+    drill: [
+      ['1. Select a row', 'screenshots/drill-down-timeline.jpg', 'Screenshot of the Workflows page with one row selected and the timeline drawer open beside it',
+       'Selecting CR-633216 on the Workflows page raises dataSelected. The drawer on the right shows that workflow from one Cosmos DB partition: state, outcome, declared variables and each transition with its time in state.'],
+      ['2. Show in report', 'screenshots/drill-down-detail.jpg', 'Screenshot of the Workflow detail page filtered to one workflow, with the same four transitions in the drawer',
+       '"Show in report" filters the report to that workflow and opens Workflow detail. The four transitions on the left come from the Parquet files; the four on the right come from Cosmos DB.'],
+    ],
+    operate: [
+      ['Start page', 'screenshots/landing.png', 'Screenshot of the start page with a sign-in button and a panel showing what is running',
+       'Signed out, the app opens here: sign in with Microsoft, open a stub report that needs no sign-in, or go to the monitor. The panel checks that the pipeline API answers.'],
+      ['Pipeline monitor', 'screenshots/monitor.png', 'Screenshot of the pipeline monitor: one card for each of the three Camel routes, and the checkpoint for each partition',
+       'One card per Camel route with its state, runs, failures and timings, read from the pipeline every 5 seconds. Below, the last event stored from each of the 16 Event Hubs partitions.'],
+    ],
+  };
+  document.querySelectorAll('[data-shots]').forEach(box => {
+    const shots = SHOTS[box.dataset.shots];
+    const tabs = box.querySelector('.shottabs'), img = box.querySelector('img'), caption = box.querySelector('.caption');
+    const show = i => {
+      [...tabs.querySelectorAll('button')].forEach((b, n) => b.classList.toggle('on', n === i));
+      img.src = shots[i][1]; img.alt = shots[i][2]; caption.textContent = shots[i][3];
+    };
+    shots.forEach(([label], i) => { const b = document.createElement('button'); b.textContent = label; b.onclick = () => show(i); tabs.appendChild(b); });
+    const note = document.createElement('span'); note.textContent = 'Real screenshots · synthetic data'; tabs.appendChild(note);
+    show(0);
+  });
   updateUI();
 </script>
 </body>

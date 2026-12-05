@@ -42,7 +42,7 @@ import { WorkflowTimelineService } from './workflow-timeline.service';
     </table>
   `,
   styles: `
-    :host { display: block; height: 100%; overflow: auto; padding: 0.9rem 1.25rem; font-size: 0.8rem; color: var(--soft); }
+    :host { display: block; box-sizing: border-box; height: 100%; overflow: auto; padding: 0.9rem 1.25rem; font-size: 0.8rem; color: var(--soft); }
     .banner { margin: 0 0 0.7rem; padding: 0.4rem 0.7rem; border: 1px solid rgba(251, 191, 36, 0.3); border-radius: 6px; background: rgba(251, 191, 36, 0.1); color: #fcd34d; }
     .error { color: var(--rose); }
     table { width: 100%; border-collapse: collapse; }

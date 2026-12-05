@@ -2,6 +2,8 @@
   display: flex;
   flex-direction: column;
   height: 100vh;
+  /* Panels scroll inside themselves; the page itself never does. */
+  overflow: hidden;
   color: var(--text);
   background:
     radial-gradient(40rem 26rem at 0% 0%, rgba(37, 99, 235, 0.2), transparent 70%),
@@ -45,6 +47,29 @@ h1::before {
 }
 .user {
   color: var(--muted);
+}
+[hidden] {
+  display: none !important;
+}
+.switch {
+  display: flex;
+  padding: 2px;
+  border: 1px solid var(--line-strong);
+  border-radius: 9px;
+  background: var(--panel);
+}
+.switch button {
+  border: none;
+  background: none;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+.switch button:hover {
+  color: var(--text);
+}
+.switch button[aria-current='page'] {
+  background: var(--sky);
+  color: var(--panel-deep);
 }
 .account {
   margin-left: auto;
@@ -235,14 +260,20 @@ code {
   color: var(--muted);
   font-size: 0.76rem;
 }
+/* Right-hand column: a narrow rail holding the closed event log, wider when the log or a timeline is open. */
 .workspace {
   flex: 1;
   display: grid;
-  grid-template-columns: 1fr 18rem;
+  grid-template-columns: minmax(0, 1fr) 2.75rem;
+  /* One row that cannot grow past the viewport: long content scrolls inside its own panel. */
+  grid-template-rows: minmax(0, 1fr);
   min-height: 0;
 }
+.workspace.with-log {
+  grid-template-columns: minmax(0, 1fr) 20rem;
+}
 .workspace.with-drawer {
-  grid-template-columns: 1fr 26rem;
+  grid-template-columns: minmax(0, 1fr) 26rem;
 }
 ::ng-deep .report-frame {
   height: 100%;
@@ -279,29 +310,98 @@ aside {
 app-timeline-drawer {
   flex: 1;
 }
+app-timeline-drawer + .log {
+  border-top: 1px solid var(--line);
+}
 .log {
-  padding: 0.6rem 0.9rem;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
   font-size: 0.72rem;
   color: var(--soft);
-  border-top: 1px solid var(--line);
-  overflow: auto;
-  max-height: 100%;
 }
-aside:has(app-timeline-drawer) .log {
-  max-height: 30%;
+.log.open {
+  flex: 1;
 }
-.log summary {
+aside:has(app-timeline-drawer) .log.open {
+  flex: none;
+  max-height: 35%;
+}
+.log h2 {
+  margin: 0;
+  font-size: inherit;
+}
+.log h2 button {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  width: 100%;
+  padding: 0.65rem 0.9rem;
+  border: none;
+  border-radius: 0;
+  background: none;
   font-size: 0.7rem;
   font-weight: 700;
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--muted);
-  cursor: pointer;
+  text-align: left;
+}
+.log h2 button:hover {
+  background: var(--panel);
+  color: var(--text);
+}
+.log h2 button:focus-visible {
+  outline-offset: -2px;
+}
+.chevron {
+  width: 0.4rem;
+  height: 0.4rem;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(-45deg);
+  transition: transform 0.15s;
+}
+.log.open .chevron {
+  transform: rotate(45deg);
+}
+.count {
+  margin-left: auto;
+  padding: 0 0.4rem;
+  border-radius: 99px;
+  background: var(--line);
+  color: var(--sky);
+  font-family: var(--mono);
+  letter-spacing: 0;
+}
+/* Closed with no timeline open: the header runs down the rail. */
+.workspace:not(.with-drawer):not(.with-log) .log {
+  flex: 1;
+}
+.workspace:not(.with-drawer):not(.with-log) .log h2 {
+  height: 100%;
+}
+.workspace:not(.with-drawer):not(.with-log) .log h2 button {
+  height: 100%;
+  flex-direction: column;
+  justify-content: flex-start;
+  padding: 0.9rem 0;
+}
+.workspace:not(.with-drawer):not(.with-log) .label {
+  writing-mode: vertical-rl;
+}
+.workspace:not(.with-drawer):not(.with-log) .count {
+  margin: 0;
+}
+.workspace:not(.with-drawer):not(.with-log) .chevron {
+  transform: rotate(135deg);
 }
 .log ol {
+  flex: 1;
+  overflow: auto;
   list-style: none;
-  padding: 0;
-  margin: 0.4rem 0 0;
+  padding: 0 0.9rem 0.6rem;
+  margin: 0;
   font-family: var(--mono);
 }
 .log li {
@@ -309,9 +409,18 @@ aside:has(app-timeline-drawer) .log {
   border-bottom: 1px solid var(--line);
   word-break: break-word;
 }
+.log li.none {
+  border: none;
+  color: var(--muted);
+}
 .log b {
   color: var(--sky);
 }
 .t {
   color: var(--muted);
+}
+@media (prefers-reduced-motion: reduce) {
+  .chevron {
+    transition: none;
+  }
 }

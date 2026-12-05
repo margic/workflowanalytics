@@ -40,6 +40,10 @@ export class App implements OnInit {
   );
   protected readonly status = signal(this.monitor ? 'Pipeline monitor' : this.stub ? 'Stub report' : 'Checking sign-in…');
   protected readonly user = signal('');
+  /** Once in the report view, which of the two is showing. The report stays loaded behind the monitor. */
+  protected readonly tab = signal<'report' | 'monitor'>('report');
+  /** The event log is closed until asked for. */
+  protected readonly logOpen = signal(false);
   protected readonly signInError = signal<string | null>(null);
   /** Whether the pipeline's timeline API answers: null while checking. */
   protected readonly pipelineUp = signal<boolean | null>(null);
@@ -120,6 +124,8 @@ export class App implements OnInit {
     this.timeline.set(null);
     this.timelineError.set(null);
     this.user.set('');
+    this.tab.set('report');
+    this.logOpen.set(false);
     this.status.set('Signed out');
     this.view.set('landing');
   }

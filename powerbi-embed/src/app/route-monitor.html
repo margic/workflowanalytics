@@ -37,7 +37,7 @@
 
   <section class="routes">
     @for (g of groups(); track g.number) {
-      <article class="route" [class]="tone(g.main)">
+      <article class="route" [attr.data-tone]="tone(g.main)">
         <header>
           <span class="num">{{ g.number }}</span>
           <div>

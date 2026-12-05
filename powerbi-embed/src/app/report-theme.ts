@@ -53,6 +53,13 @@ export const reportTheme = {
         outspace: [{ color: solid(bg), transparency: 0 }],
       },
     },
+    // A card's title already names the figure. Its category label repeats the measure name under the
+    // value, where the card is too short to show it whole.
+    card: {
+      '*': {
+        categoryLabels: [{ show: false }],
+      },
+    },
     '*': {
       '*': {
         background: [{ show: true, color: solid(panel), transparency: 0 }],

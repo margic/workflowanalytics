@@ -116,7 +116,7 @@ code {
   border-radius: 12px;
   background: rgba(15, 23, 42, 0.85);
 }
-.route.bad {
+.route[data-tone='bad'] {
   border-color: rgba(251, 113, 133, 0.5);
 }
 .route header {
@@ -166,10 +166,10 @@ code {
   border-radius: 50%;
   background: var(--line-strong);
 }
-.route.ok .dot {
+.route[data-tone='ok'] .dot {
   background: var(--green);
 }
-.route.bad .dot {
+.route[data-tone='bad'] .dot {
   background: var(--rose);
 }
 .stats {
