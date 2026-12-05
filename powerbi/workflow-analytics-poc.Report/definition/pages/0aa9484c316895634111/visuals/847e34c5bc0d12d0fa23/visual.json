@@ -1,0 +1,97 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "name": "847e34c5bc0d12d0fa23",
+  "position": {
+    "x": 16,
+    "y": 214,
+    "z": 8000,
+    "height": 490,
+    "width": 800,
+    "tabOrder": 8000
+  },
+  "visual": {
+    "visualType": "clusteredColumnChart",
+    "query": {
+      "queryState": {
+        "Category": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Workflow"
+                    }
+                  },
+                  "Property": "startedDate"
+                }
+              },
+              "queryRef": "Workflow.startedDate",
+              "nativeQueryRef": "startedDate",
+              "active": true
+            }
+          ]
+        },
+        "Series": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Workflow"
+                    }
+                  },
+                  "Property": "workflowType"
+                }
+              },
+              "queryRef": "Workflow.workflowType",
+              "nativeQueryRef": "workflowType"
+            }
+          ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Workflow"
+                    }
+                  },
+                  "Property": "Workflows"
+                }
+              },
+              "queryRef": "Workflow.Workflows",
+              "nativeQueryRef": "Workflows"
+            }
+          ]
+        }
+      }
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Workflows started per day, by type'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

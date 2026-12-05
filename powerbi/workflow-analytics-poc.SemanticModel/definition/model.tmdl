@@ -1,0 +1,30 @@
+model Model
+	culture: en-US
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: en-US
+	valueFilterBehavior: independent
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation __PBI_TimeIntelligenceEnabled = 1
+
+annotation PBI_QueryOrder = ["Transitions","Diagnostics","Workflow","State","TransitionDefinition","OutcomeValue","WorkflowType"]
+
+annotation PBI_ProTooling = ["DaxQueryView_Desktop","DevMode"]
+
+ref table Transitions
+ref table DateTableTemplate_4842c7d3-93e7-41e7-badc-2860e5642aff
+ref table LocalDateTable_c17cd20f-2bd0-480d-8c11-ab49b77b6315
+ref table LocalDateTable_98762ba2-1c6a-4755-a83e-3633181c3b4b
+ref table Workflow
+ref table LocalDateTable_33ef2ca7-7677-43d5-a447-02b308346eda
+ref table LocalDateTable_aae8fd06-eeae-4357-84da-c8a55d802006
+ref table LocalDateTable_524bb385-976b-44c7-b79c-e29f76da48a6
+ref table State
+ref table TransitionDefinition
+ref table OutcomeValue
+ref table WorkflowType
+
+ref cultureInfo en-US
+

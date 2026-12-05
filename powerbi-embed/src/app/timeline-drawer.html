@@ -1,0 +1,71 @@
+<header>
+  <div>
+    <p class="eyebrow">Live workflow timeline · Cosmos DB</p>
+    <h2>{{ controlRecordId() }}</h2>
+  </div>
+  <button type="button" class="icon" (click)="closed.emit()" aria-label="Close timeline">✕</button>
+</header>
+<p class="query">SELECT * FROM c WHERE c.controlRecordId = '{{ controlRecordId() }}'</p>
+
+@if (error(); as message) {
+  <p class="error" role="alert">{{ message }}</p>
+  <button type="button" (click)="refresh.emit()">Try again</button>
+} @else if (timeline(); as t) {
+  <section class="summary">
+    <p class="title">
+      {{ t.displayName }} <span class="version">v{{ t.definitionVersion }}</span>
+      <span class="badge" [class]="status().tone">{{ status().label }}</span>
+    </p>
+    <dl>
+      <div><dt>Current state</dt><dd>{{ t.currentState }}</dd></div>
+      <div><dt>Started</dt><dd>{{ t.started | date: 'd MMM, HH:mm' : 'UTC' }} UTC</dd></div>
+      <div><dt>Last updated</dt><dd>{{ t.lastUpdated | date: 'd MMM, HH:mm' : 'UTC' }} UTC</dd></div>
+      <div><dt>SLA breaches</dt><dd [class.breach]="breaches() > 0">{{ breaches() }}</dd></div>
+    </dl>
+    @if (variables().length) {
+      <ul class="variables">
+        @for (v of variables(); track v[0]) {
+          <li><span>{{ v[0] }}</span> {{ v[1] }}</li>
+        }
+      </ul>
+    }
+  </section>
+
+  <ol class="timeline">
+    @for (e of t.events; track e.id) {
+      <li [class.last]="$last" [class.breach]="e.slaBreached" [class.invalid]="!e.declaredTransition">
+        <p class="move">
+          @if (e.fromState) {
+            <span class="from">{{ e.fromState }}</span> →
+          }
+          <strong>{{ e.toState }}</strong>
+        </p>
+        <p class="event">{{ e.eventType }} · {{ e.timestamp | date: 'd MMM, HH:mm:ss' : 'UTC' }}</p>
+        @if (e.timeInFromStateMs != null) {
+          <p class="dwell">
+            {{ duration(e.timeInFromStateMs) }} in {{ e.fromState }}
+            @if (e.slaMs) {
+              <span>· SLA {{ duration(e.slaMs) }}</span>
+            }
+            @if (e.slaBreached) {
+              <span class="flag">SLA breached</span>
+            }
+          </p>
+        }
+        @if (!e.declaredTransition) {
+          <p class="dwell"><span class="flag">Not in the workflow definition</span></p>
+        }
+      </li>
+    }
+  </ol>
+
+  <footer>
+    <button type="button" (click)="refresh.emit()">Refresh</button>
+    @if (canShowInReport()) {
+      <button type="button" class="primary" (click)="showInReport.emit(t.controlRecordId)">Show in report</button>
+    }
+    <span>{{ t.events.length }} events · single-partition query</span>
+  </footer>
+} @else {
+  <p class="loading">Reading the operational log…</p>
+}

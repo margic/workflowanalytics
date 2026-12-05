@@ -1,0 +1,77 @@
+table State
+	lineageTag: b268a399-f7d9-4f07-8614-4584fa53b6fa
+
+	column stateKey
+		dataType: string
+		lineageTag: 48da02f2-75d3-4f23-9ef1-0e049cc090b4
+		summarizeBy: none
+		sourceColumn: stateKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column workflowType
+		dataType: string
+		lineageTag: 3a3e869c-80a8-4cbc-853b-dd2334c87ab3
+		summarizeBy: none
+		sourceColumn: workflowType
+
+		annotation SummarizationSetBy = Automatic
+
+	column definitionVersion
+		dataType: int64
+		formatString: 0
+		lineageTag: ea0f2b67-b481-4880-b4e8-8f953fecf2b8
+		summarizeBy: none
+		sourceColumn: definitionVersion
+
+		annotation SummarizationSetBy = Automatic
+
+	column state
+		dataType: string
+		lineageTag: caa7d175-fc0d-4e0c-ac0c-2538a13846e5
+		summarizeBy: none
+		sourceColumn: state
+
+		annotation SummarizationSetBy = Automatic
+
+	column initial
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: a4ae6f7c-363b-413e-bbbd-3106f5bedbb4
+		summarizeBy: none
+		sourceColumn: initial
+
+		annotation SummarizationSetBy = Automatic
+
+	column terminal
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 5a955bd4-32fd-4383-a06b-07282fce3b61
+		summarizeBy: none
+		sourceColumn: terminal
+
+		annotation SummarizationSetBy = Automatic
+
+	column slaMs
+		dataType: int64
+		formatString: 0
+		lineageTag: 30eefba0-c724-473d-b041-19a641fc5889
+		summarizeBy: none
+		sourceColumn: slaMs
+
+		annotation SummarizationSetBy = Automatic
+
+	partition State = m
+		mode: import
+		source =
+				let
+				    Source = AzureStorage.DataLake("https://parquet.dfs.core.windows.net/poc/e2e/reference/"),
+				    File = Table.SelectRows(Source, each [Name] = "state.parquet"){0}[Content],
+				    Result = Parquet.Document(File)
+				in
+				    Result
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

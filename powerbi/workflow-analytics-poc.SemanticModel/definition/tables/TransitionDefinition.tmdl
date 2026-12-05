@@ -1,0 +1,66 @@
+table TransitionDefinition
+	lineageTag: 0a876c98-8327-42d1-96b3-fde5af23fe2d
+
+	column transitionKey
+		dataType: string
+		lineageTag: e4819581-9c5d-4398-b9e2-6bf38bc41c68
+		summarizeBy: none
+		sourceColumn: transitionKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column workflowType
+		dataType: string
+		lineageTag: c8b635f6-130e-4e48-b78d-beb01a511d53
+		summarizeBy: none
+		sourceColumn: workflowType
+
+		annotation SummarizationSetBy = Automatic
+
+	column definitionVersion
+		dataType: int64
+		formatString: 0
+		lineageTag: 64738a4a-51d9-480e-8693-82c9f45b1743
+		summarizeBy: none
+		sourceColumn: definitionVersion
+
+		annotation SummarizationSetBy = Automatic
+
+	column fromState
+		dataType: string
+		lineageTag: d5703386-3662-4222-8320-f0f57adb093b
+		summarizeBy: none
+		sourceColumn: fromState
+
+		annotation SummarizationSetBy = Automatic
+
+	column eventType
+		dataType: string
+		lineageTag: cd27b9e2-223b-419a-ad09-8d514546ea67
+		summarizeBy: none
+		sourceColumn: eventType
+
+		annotation SummarizationSetBy = Automatic
+
+	column toState
+		dataType: string
+		lineageTag: 453c31fb-ee75-4d79-a37f-9f2ee211ad81
+		summarizeBy: none
+		sourceColumn: toState
+
+		annotation SummarizationSetBy = Automatic
+
+	partition TransitionDefinition = m
+		mode: import
+		source =
+				let
+				    Source = AzureStorage.DataLake("https://parquet.dfs.core.windows.net/poc/e2e/reference/"),
+				    File = Table.SelectRows(Source, each [Name] = "transition.parquet"){0}[Content],
+				    Result = Parquet.Document(File)
+				in
+				    Result
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

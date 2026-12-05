@@ -1,0 +1,102 @@
+<div class="head">
+  <div>
+    <p class="eyebrow">Pipeline monitor</p>
+    <h2>Camel routes</h2>
+    <p class="sub">
+      Read from the pipeline every 5 seconds. Counts start again from zero whenever the pipeline restarts.
+    </p>
+  </div>
+  @if (snapshot(); as s) {
+    <dl class="facts">
+      <div><dt>Updated</dt><dd>{{ s.asOf | date: 'HH:mm:ss' }}</dd></div>
+      <div><dt>Pipeline up</dt><dd>{{ uptime(s.uptimeMs) }}</dd></div>
+      <div><dt>Lake</dt><dd>{{ s.lake === 'adls' ? 'ADLS Gen2' : 'Local folder' }}</dd></div>
+      <div><dt>Camel</dt><dd>{{ s.camelVersion }}</dd></div>
+    </dl>
+  }
+</div>
+
+@if (error(); as message) {
+  <p class="error" role="alert">
+    Cannot read the routes from {{ api }}: {{ message }}.
+    @if (snapshot()) {
+      Showing the last figures received.
+    } @else {
+      Start the pipeline with <code>.\scripts\start-e2e.ps1</code>.
+    }
+  </p>
+}
+
+@if (snapshot(); as s) {
+  <section class="kpis" aria-label="Totals">
+    <div class="kpi"><div>Runs completed</div><div>{{ totals().completed | number }}</div></div>
+    <div class="kpi"><div>Runs failed</div><div [class.bad]="totals().failed > 0">{{ totals().failed | number }}</div></div>
+    <div class="kpi"><div>Routes not started</div><div [class.bad]="totals().stopped > 0">{{ totals().stopped }}</div></div>
+    <div class="kpi"><div>Partitions delivering</div><div>{{ partitions().length }} <small>of 16</small></div></div>
+  </section>
+
+  <section class="routes">
+    @for (g of groups(); track g.number) {
+      <article class="route" [attr.data-tone]="tone(g.main)">
+        <header>
+          <span class="num">{{ g.number }}</span>
+          <div>
+            <h3>{{ g.main.name }}</h3>
+            <p>{{ g.main.description }}</p>
+          </div>
+        </header>
+        <p class="state"><span class="dot"></span>{{ toneLabel(g.main) }} <code>{{ g.main.from }}</code></p>
+
+        <dl class="stats">
+          <div><dt>Completed</dt><dd>{{ g.main.exchangesCompleted | number }}</dd></div>
+          <div><dt>Failed</dt><dd [class.bad]="g.main.exchangesFailed > 0">{{ g.main.exchangesFailed | number }}</dd></div>
+          <div><dt>In flight</dt><dd>{{ g.main.exchangesInflight }}</dd></div>
+          <div><dt>Mean time</dt><dd>{{ ms(g.main.meanProcessingTimeMs) }}</dd></div>
+          <div><dt>Last time</dt><dd>{{ ms(g.main.lastProcessingTimeMs) }}</dd></div>
+          <div><dt>Slowest</dt><dd>{{ g.main.exchangesTotal ? ms(g.main.maxProcessingTimeMs) : '–' }}</dd></div>
+        </dl>
+
+        <dl class="when">
+          <div><dt>Last completed</dt><dd>{{ ago(g.main.lastCompleted) }}</dd></div>
+          <div><dt>Last failed</dt><dd [class.bad]="g.main.lastFailed">{{ ago(g.main.lastFailed) }}</dd></div>
+        </dl>
+
+        @if (g.helpers.length) {
+          <table>
+            <thead><tr><th>Supporting route</th><th>State</th><th>Runs</th><th>Failed</th><th>Last</th></tr></thead>
+            <tbody>
+              @for (h of g.helpers; track h.id) {
+                <tr>
+                  <td><code>{{ h.id }}</code></td>
+                  <td>{{ h.state }}</td>
+                  <td>{{ h.exchangesTotal | number }}</td>
+                  <td [class.bad]="h.exchangesFailed > 0">{{ h.exchangesFailed | number }}</td>
+                  <td>{{ ago(h.lastCompleted) }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        }
+      </article>
+    }
+  </section>
+
+  <section class="checkpoints">
+    <h3>Ingestion checkpoints</h3>
+    <p class="sub">
+      The sequence number of the last event stored from each Event Hubs partition. A partition appears once it
+      has delivered a batch since the pipeline started.
+    </p>
+    @if (partitions().length) {
+      <ol>
+        @for (p of partitions(); track p.partition) {
+          <li><span>Partition {{ p.partition }}</span><b>{{ p.sequence | number }}</b></li>
+        }
+      </ol>
+    } @else {
+      <p class="empty">No batches delivered yet since the pipeline started.</p>
+    }
+  </section>
+} @else if (!error()) {
+  <p class="empty">Reading the routes…</p>
+}

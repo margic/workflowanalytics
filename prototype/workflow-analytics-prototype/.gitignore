@@ -1,2 +1,3 @@
 target/
-lake/
+# The local lake output folder only; a bare "lake/" also hid the Java package of that name.
+/lake/

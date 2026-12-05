@@ -65,6 +65,11 @@ public class PartitionBatchPump {
         return checkpoints.getOrDefault(partitionId, -1L);
     }
 
+    /** Every partition's checkpoint, for monitoring. */
+    public Map<Integer, Long> checkpoints() {
+        return Map.copyOf(checkpoints);
+    }
+
     public void reset() {
         checkpoints.clear();
     }

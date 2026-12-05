@@ -1,0 +1,74 @@
+table WorkflowType
+	lineageTag: 8064ed1f-7fcf-4b2b-a28e-438ef985337e
+
+	column definitionKey
+		dataType: string
+		lineageTag: 17778a6e-e888-4bd0-9ba0-a5a28d169fcd
+		summarizeBy: none
+		sourceColumn: definitionKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column workflowType
+		dataType: string
+		lineageTag: f443aa1e-e366-40fe-9b97-20c52c712e55
+		summarizeBy: none
+		sourceColumn: workflowType
+
+		annotation SummarizationSetBy = Automatic
+
+	column definitionVersion
+		dataType: int64
+		formatString: 0
+		lineageTag: 50e5c029-c21d-42fc-8741-250d2a3b606d
+		summarizeBy: sum
+		sourceColumn: definitionVersion
+
+		annotation SummarizationSetBy = Automatic
+
+	column domain
+		dataType: string
+		lineageTag: a9446c01-f5a2-488e-b1b2-935bc201bf2e
+		summarizeBy: none
+		sourceColumn: domain
+
+		annotation SummarizationSetBy = Automatic
+
+	column displayName
+		dataType: string
+		lineageTag: 62af5be4-5321-44e0-afde-dc701eb0ff41
+		summarizeBy: none
+		sourceColumn: displayName
+
+		annotation SummarizationSetBy = Automatic
+
+	column bpmnProcessId
+		dataType: string
+		lineageTag: 80ae4e89-9c81-4fa7-a613-548da68082d1
+		summarizeBy: none
+		sourceColumn: bpmnProcessId
+
+		annotation SummarizationSetBy = Automatic
+
+	column outcomeVariable
+		dataType: string
+		lineageTag: 0874d288-9fa3-49bd-a955-23ef9639ff7b
+		summarizeBy: none
+		sourceColumn: outcomeVariable
+
+		annotation SummarizationSetBy = Automatic
+
+	partition WorkflowType = m
+		mode: import
+		source =
+				let
+				    Source = AzureStorage.DataLake("https://parquet.dfs.core.windows.net/poc/e2e/reference/"),
+				    File = Table.SelectRows(Source, each [Name] = "workflow_type.parquet"){0}[Content],
+				    Result = Parquet.Document(File)
+				in
+				    Result
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

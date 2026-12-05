@@ -1,0 +1,289 @@
+table Workflow
+	lineageTag: 41fa3ea9-d261-4e0b-b67d-e2f91db81c9c
+
+	measure Workflows = COUNTROWS ( Workflow )
+		formatString: 0
+		lineageTag: 01b742c3-030a-44dd-9527-72be4855d481
+
+	measure 'Workflows In Progress' = CALCULATE ( [Workflows], ISBLANK ( Workflow[outcome] ) )
+		formatString: 0
+		lineageTag: 1f24adcd-efd1-484b-86fd-53315a1e05a4
+
+	measure 'Failed Workflows' = CALCULATE ( [Workflows], OutcomeValue[category] = "FAILURE" )
+		formatString: 0
+		lineageTag: b2b6123a-2412-45a5-8ba6-478161ef8bd5
+
+	measure 'Failure Rate' = DIVIDE ( [Failed Workflows], CALCULATE ( [Workflows], NOT ISBLANK ( Workflow[outcome] ) ) )
+		lineageTag: f90005ce-ab55-4a21-ab83-dde6fca16e4d
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Avg Time In State (min)' = AVERAGE ( Transitions[timeInFromStateMs] ) / 60000
+		lineageTag: 4ed4ef79-3254-4003-8f42-debf71327c86
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'SLA Breaches' = COUNTROWS ( FILTER ( Transitions, Transitions[timeInFromStateMs] > RELATED ( State[slaMs] ) ) )
+		formatString: 0
+		lineageTag: f36e5bca-939a-4f2b-90a4-22c005200215
+
+	measure 'Completed Workflows' = CALCULATE ( [Workflows], Workflow[status] = "Completed" ) + 0
+		formatString: 0
+		lineageTag: dbb2fd15-3ab2-4b8d-8b5f-fbb846ef67e8
+
+	measure 'Successful Workflows' = CALCULATE ( [Workflows], OutcomeValue[category] = "SUCCESS" ) + 0
+		formatString: 0
+		lineageTag: ae18bab1-beda-4bd3-bf16-9e12c1208f64
+
+	measure 'Success Rate' = DIVIDE ( [Successful Workflows], [Completed Workflows] )
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: b46225ab-722f-4106-816c-af55bb3b79eb
+
+	measure 'Failure Rate %' = DIVIDE ( [Failed Workflows] + 0, [Completed Workflows] )
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: 0debe3ec-7600-4cc0-9c69-d5cd3727e320
+
+	measure 'Avg Cycle Time (h)' = AVERAGE ( Workflow[cycleTimeHours] )
+		formatString: #,0.0
+		lineageTag: d45361df-458b-4f40-9b15-d7ec6a44cf88
+
+	measure 'Unresolved Outcomes' = CALCULATE ( [Workflows], Workflow[outcome] = "UNKNOWN" ) + 0
+		formatString: 0
+		lineageTag: c72259d2-104a-440b-b996-39a41fae884d
+
+	measure 'Transition Count' = COUNTROWS ( Transitions )
+		formatString: #,0
+		lineageTag: f9f57e9e-caf5-4e23-8f0d-1145ac28ebdc
+
+	measure 'Invalid Transitions' = COUNTROWS ( FILTER ( Transitions, ISBLANK ( RELATED ( TransitionDefinition[transitionKey] ) ) ) ) + 0
+		formatString: 0
+		lineageTag: bf27a3e7-bcaf-4c5b-9358-ad1391af3e17
+
+	measure 'SLA Breach Rate' = DIVIDE ( [SLA Breaches] + 0, COUNTROWS ( FILTER ( Transitions, NOT ISBLANK ( RELATED ( State[slaMs] ) ) && NOT ISBLANK ( Transitions[timeInFromStateMs] ) ) ) )
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: 42ed03bc-bb96-4dcb-bfbc-408fbbc160a8
+
+	measure 'Avg Time In State (h)' = AVERAGE ( Transitions[timeInFromStateMs] ) / 3600000
+		formatString: #,0.00
+		lineageTag: d705f08d-3edb-4484-8170-d4c4f9ce8a15
+
+	column controlRecordId
+		dataType: string
+		lineageTag: 8b070ff0-1dee-446c-833d-954111921b68
+		summarizeBy: none
+		sourceColumn: controlRecordId
+
+		annotation SummarizationSetBy = Automatic
+
+	column workflowType
+		dataType: string
+		lineageTag: 840ff299-a561-4e3c-96df-cba5c6a3caed
+		summarizeBy: none
+		sourceColumn: workflowType
+
+		annotation SummarizationSetBy = Automatic
+
+	column definitionVersion
+		dataType: int64
+		formatString: 0
+		lineageTag: 73f0a5f5-8289-438f-8f76-64270d357eae
+		summarizeBy: sum
+		sourceColumn: definitionVersion
+
+		annotation SummarizationSetBy = Automatic
+
+	column domain
+		dataType: string
+		lineageTag: ec080305-bc21-442e-8c53-65a191983f50
+		summarizeBy: none
+		sourceColumn: domain
+
+		annotation SummarizationSetBy = Automatic
+
+	column started
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: a0932ba5-9b95-4187-beae-7039a3c4a251
+		summarizeBy: none
+		sourceColumn: started
+
+		variation Variation
+			isDefault
+			relationship: 3b938ca2-a12e-40a6-845e-3ba66e2ef2db
+			defaultHierarchy: LocalDateTable_33ef2ca7-7677-43d5-a447-02b308346eda.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+	column lastUpdated
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: d5925314-a1f0-4f01-a30b-d2d5d68456c7
+		summarizeBy: none
+		sourceColumn: lastUpdated
+
+		variation Variation
+			isDefault
+			relationship: 49815480-a19e-401e-ac9d-c2499de07c54
+			defaultHierarchy: LocalDateTable_aae8fd06-eeae-4357-84da-c8a55d802006.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+	column currentState
+		dataType: string
+		lineageTag: cea821ce-2ebb-49b2-a42a-fc23baa21dd5
+		summarizeBy: none
+		sourceColumn: currentState
+
+		annotation SummarizationSetBy = Automatic
+
+	column outcome
+		dataType: string
+		lineageTag: d011d5f8-6d54-4937-9105-54fb2bc14a13
+		summarizeBy: none
+		sourceColumn: outcome
+
+		annotation SummarizationSetBy = Automatic
+
+	column customerNumber
+		dataType: string
+		lineageTag: c786a63e-124b-4904-96de-535cad8524f7
+		summarizeBy: none
+		sourceColumn: customerNumber
+
+		annotation SummarizationSetBy = Automatic
+
+	column channel
+		dataType: string
+		lineageTag: 3152e6b5-5419-410e-a989-907ceda3a566
+		summarizeBy: none
+		sourceColumn: channel
+
+		annotation SummarizationSetBy = Automatic
+
+	column currentStateKey
+		dataType: string
+		lineageTag: 80b1d895-6fb6-4c7a-a4cd-e241d67bc2f8
+		summarizeBy: none
+		sourceColumn: currentStateKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column outcomeKey
+		dataType: string
+		lineageTag: 28b1969e-54fa-4ed7-afc8-5fb5538bd150
+		summarizeBy: none
+		sourceColumn: outcomeKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column startedDate
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 47f9662c-6187-4366-965b-89a2409b05f1
+		summarizeBy: none
+		sourceColumn: startedDate
+
+		variation Variation
+			isDefault
+			relationship: 78ede5f8-aba8-4c15-92d7-d1c31dc33560
+			defaultHierarchy: LocalDateTable_524bb385-976b-44c7-b79c-e29f76da48a6.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column product
+		dataType: string
+		lineageTag: c3bc2be7-f676-4268-baf3-6adb27ff5b22
+		summarizeBy: none
+		sourceColumn: product
+
+	column loanPurpose
+		dataType: string
+		lineageTag: cad7c7ed-58ac-4f69-9913-595e2d939433
+		summarizeBy: none
+		sourceColumn: loanPurpose
+
+	column amount
+		dataType: int64
+		formatString: #,0
+		lineageTag: d36a7c91-86d0-474e-ad14-c25941238cd7
+		summarizeBy: none
+		sourceColumn: amount
+
+	column kycLevel
+		dataType: string
+		lineageTag: 9a1716a4-b142-4e41-88b7-82c0e12090d1
+		summarizeBy: none
+		sourceColumn: kycLevel
+
+	column branch
+		dataType: string
+		lineageTag: 65a172f8-e978-446c-a3d1-91a20fae8e0b
+		summarizeBy: none
+		sourceColumn: branch
+
+	column transitions
+		dataType: int64
+		formatString: 0
+		lineageTag: 6adf03a7-3331-4aec-b6f4-3b1466c8d1e5
+		summarizeBy: none
+		sourceColumn: transitions
+
+	column status
+		dataType: string
+		lineageTag: e28e1f6d-a5a6-4c90-bafe-b42f2575c79b
+		summarizeBy: none
+		sourceColumn: status
+
+	column cycleTimeHours
+		dataType: double
+		formatString: #,0.0
+		lineageTag: 65a00cd6-c81f-45f9-801f-dac59d2d2761
+		summarizeBy: none
+		sourceColumn: cycleTimeHours
+
+	partition Workflow = m
+		mode: import
+		source =
+				let
+				    Source = Transitions,
+				    Grouped = Table.Group(Source, {"controlRecordId"}, {
+				        {"workflowType", each List.First([workflowType]), type text},
+				        {"definitionVersion", each List.Max([definitionVersion]), Int64.Type},
+				        {"domain", each List.First([domain]), type text},
+				        {"started", each List.Min([eventTimestamp]), type datetime},
+				        {"lastUpdated", each List.Max([eventTimestamp]), type datetime},
+				        {"currentState", each Table.Last(Table.Sort(_, {"eventTimestamp"}))[toState], type text},
+				        {"outcome", each List.Max(List.RemoveNulls([outcome])), type text},
+				        {"customerNumber", each List.Max(List.RemoveNulls([customerNumber])), type text},
+				        {"channel", each List.Max(List.RemoveNulls([channel])), type text},
+				        {"product", each List.Max(List.RemoveNulls([product])), type text},
+				        {"loanPurpose", each List.Max(List.RemoveNulls([loanPurpose])), type text},
+				        {"amount", each List.Max(List.RemoveNulls([amount])), Int64.Type},
+				        {"kycLevel", each List.Max(List.RemoveNulls([kycLevel])), type text},
+				        {"branch", each List.Max(List.RemoveNulls([branch])), type text},
+				        {"transitions", each Table.RowCount(_), Int64.Type}
+				    }),
+				    WithStateKey = Table.AddColumn(Grouped, "currentStateKey",
+				        each [workflowType] & "|" & Text.From([definitionVersion]) & "|" & [currentState], type text),
+				    WithOutcomeKey = Table.AddColumn(WithStateKey, "outcomeKey",
+				        each if [outcome] = null then null
+				             else [workflowType] & "|" & Text.From([definitionVersion]) & "|" & [outcome], type text),
+				    // started is already UTC (see Transitions)
+				    WithStartDate = Table.AddColumn(WithOutcomeKey, "startedDate", each Date.From([started]), type date),
+				    // A workflow is completed when its current state is terminal in its own definition version
+				    WithState = Table.NestedJoin(WithStartDate, {"currentStateKey"}, State, {"stateKey"}, "state", JoinKind.LeftOuter),
+				    WithTerminal = Table.ExpandTableColumn(WithState, "state", {"terminal"}, {"terminal"}),
+				    WithStatus = Table.AddColumn(WithTerminal, "status",
+				        each if [terminal] = true then "Completed" else "In progress", type text),
+				    WithCycleTime = Table.AddColumn(WithStatus, "cycleTimeHours",
+				        each if [terminal] = true then Duration.TotalHours([lastUpdated] - [started]) else null, type number),
+				    Result = Table.RemoveColumns(WithCycleTime, {"terminal"})
+				in
+				    Result
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
