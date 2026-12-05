@@ -1,0 +1,160 @@
+<div class="head">
+  <div>
+    <p class="eyebrow">PoC metrics</p>
+    <h2>Size and rate</h2>
+    <p class="sub">
+      Measured when this page opens and when you choose Refresh. Totals come from the event hub, the lake and
+      Cosmos DB themselves, so they do not reset when the pipeline restarts.
+    </p>
+  </div>
+  <div class="facts-row">
+    @if (snapshot(); as s) {
+      <dl class="facts">
+        <div><dt>Measured</dt><dd>{{ s.asOf | date: 'HH:mm:ss' }}</dd></div>
+        <div><dt>Pipeline up</dt><dd>{{ uptime(s.uptimeMs) }}</dd></div>
+        <div><dt>Lake</dt><dd>{{ s.lake === 'adls' ? 'ADLS Gen2' : 'Local folder' }}</dd></div>
+      </dl>
+    }
+    <button type="button" class="refresh" [disabled]="loading()" (click)="load()">
+      {{ loading() ? 'Measuring…' : 'Refresh' }}
+    </button>
+  </div>
+</div>
+
+@if (error(); as message) {
+  <p class="error" role="alert">
+    Cannot read the metrics from {{ api }}: {{ message }}.
+    @if (snapshot()) {
+      Showing the last figures received.
+    } @else {
+      Start the pipeline with <code>.\scripts\start-e2e.ps1</code>.
+    }
+  </p>
+}
+
+@if (snapshot(); as s) {
+  @for (part of [['event hub', s.stream.error], ['lake', s.store.error], ['Cosmos DB', s.cosmos.error]]; track part[0]) {
+    @if (part[1]) {
+      <p class="error" role="alert">The {{ part[0] }} could not be measured: {{ part[1] }}</p>
+    }
+  }
+
+  <section class="kpis" aria-label="Totals">
+    <div class="kpi">
+      <div>Events in the hub</div>
+      <div>{{ s.stream.events != null ? (s.stream.events | number) : '–' }}</div>
+      <small>Published, duplicates included</small>
+    </div>
+    <div class="kpi">
+      <div>Events in the lake</div>
+      <div>{{ reporting() ? (reporting()!.rows | number) : '–' }}</div>
+      <small>Rows in the day files, duplicates removed</small>
+    </div>
+    <div class="kpi">
+      <div>Workflows</div>
+      <div>{{ reporting() ? (reporting()!.workflows | number) : '–' }}</div>
+      <small>Distinct control records in the lake</small>
+    </div>
+    <div class="kpi">
+      <div>Lake size</div>
+      <div>{{ size(s.store.bytes) }}</div>
+      <small>{{ s.store.files ?? '–' }} files</small>
+    </div>
+    <div class="kpi">
+      <div>Cosmos DB documents</div>
+      <div>{{ s.cosmos.documents != null ? (s.cosmos.documents | number) : '–' }}</div>
+      <small>
+        @if (cosmosEstimate(); as c) {
+          About {{ size(c.total) }} of JSON, at {{ size(c.average) }} an event
+        } @else {
+          One per event
+        }
+      </small>
+    </div>
+    <div class="kpi">
+      <div>Events in the last hour</div>
+      <div>{{ reporting() ? (reporting()!.eventsLastHour | number) : '–' }}</div>
+      <small>
+        @if (reporting(); as r) {
+          {{ r.eventsLastHour / 60 | number: '1.1-1' }} a minute
+        }
+      </small>
+    </div>
+  </section>
+
+  @if (reporting(); as r) {
+    <section class="panels">
+      <article class="panel">
+        <h3>Events per hour, last 24 hours</h3>
+        <p class="sub">By each event's own time, from the day files. The current hour is still filling.</p>
+        <app-bar-chart [bars]="hourBars()" category="Hour starting" caption="Events per hour over the last 24 hours" [labelEvery]="3" />
+      </article>
+      <article class="panel">
+        <h3>Events per day</h3>
+        <p class="sub">Rows in each day's files, all domains. Earlier days hold the publisher's backfill.</p>
+        <app-bar-chart [bars]="dayBars()" category="Day" caption="Events per day in the lake" [labelEvery]="dayBars().length > 10 ? 3 : 1" />
+      </article>
+    </section>
+
+    <section class="panels">
+      <article class="panel">
+        <h3>Lake by area</h3>
+        <table>
+          <thead><tr><th>Area</th><th class="n">Files</th><th class="n">Size</th></tr></thead>
+          <tbody>
+            @for (a of s.store.areas ?? []; track a.name) {
+              <tr>
+                <td><code>{{ a.name }}/</code><span class="note">{{ areaNotes[a.name] ?? '' }}</span></td>
+                <td class="n">{{ a.files | number }}</td>
+                <td class="n">{{ size(a.bytes) }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+        <h3 class="next">Reporting files by domain</h3>
+        <table>
+          <thead><tr><th>Domain</th><th class="n">Day files</th><th class="n">Events</th><th class="n">Size</th><th class="n">Per event</th></tr></thead>
+          <tbody>
+            @for (d of r.domains; track d.domain) {
+              <tr>
+                <td><code>{{ d.domain }}</code></td>
+                <td class="n">{{ d.files | number }}</td>
+                <td class="n">{{ d.rows | number }}</td>
+                <td class="n">{{ size(d.bytes) }}</td>
+                <td class="n">{{ d.rows ? size(d.bytes / d.rows) : '–' }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </article>
+
+      <article class="panel">
+        <h3>If the last hour's rate holds</h3>
+        <p class="sub">
+          {{ r.eventsLastHour | number }} events an hour, at {{ size(bytesPerRow()) }} of reporting file per
+          event so far. Small day files carry a fixed overhead, so the size per event falls as volume grows and
+          these sizes are an upper estimate.
+        </p>
+        <table>
+          <thead><tr><th>Period</th><th class="n">Events</th><th class="n">Reporting files</th></tr></thead>
+          <tbody>
+            @for (p of projection() ?? []; track p.period) {
+              <tr><td>{{ p.period }}</td><td class="n">{{ p.events | number }}</td><td class="n">{{ size(p.bytes) }}</td></tr>
+            }
+          </tbody>
+        </table>
+        <h3 class="next">Pipeline since it started</h3>
+        <dl class="stats">
+          <div><dt>Events ingested</dt><dd>{{ s.pipeline.ingestedEvents | number }}</dd></div>
+          <div><dt>Batches</dt><dd>{{ s.pipeline.ingestedBatches | number }}</dd></div>
+          <div><dt>Events behind the hub</dt><dd>{{ s.stream.eventsBehind != null ? (s.stream.eventsBehind | number) : '–' }}</dd></div>
+          <div><dt>Memory in use</dt><dd>{{ size(s.pipeline.heapUsedBytes) }}</dd></div>
+          <div><dt>Memory limit</dt><dd>{{ size(s.pipeline.heapMaxBytes) }}</dd></div>
+          <div><dt>Newest event in the lake</dt><dd>{{ r.newestEvent ? (r.newestEvent | date: 'HH:mm:ss') : '–' }}</dd></div>
+        </dl>
+      </article>
+    </section>
+  }
+} @else if (!error()) {
+  <p class="empty">Measuring…</p>
+}

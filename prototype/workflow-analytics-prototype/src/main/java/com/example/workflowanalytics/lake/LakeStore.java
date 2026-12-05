@@ -12,6 +12,9 @@ public interface LakeStore {
     /** All files under the prefix, as lake-relative paths with forward slashes, sorted. */
     List<String> list(String prefix);
 
+    /** The same files as {@link #list}, with their sizes. */
+    List<LakeFile> files(String prefix);
+
     byte[] read(String path);
 
     /** Writes the whole file so that readers see either the old content or the new, never a partial file. */

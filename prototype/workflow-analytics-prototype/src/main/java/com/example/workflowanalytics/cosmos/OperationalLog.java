@@ -100,6 +100,16 @@ public class OperationalLog {
         container().upsertItem(event);
     }
 
+    /** How many events the container holds. Reads every partition, so it is for monitoring only. */
+    public long count() {
+        long total = 0;
+        for (Long part : container().queryItems("SELECT VALUE COUNT(1) FROM c", new CosmosQueryRequestOptions(),
+                Long.class)) {
+            total += part;
+        }
+        return total;
+    }
+
     /** Every event of one workflow, oldest first. Reads one partition only. */
     public List<ObjectNode> eventsOf(String controlRecordId) {
         SqlQuerySpec query = new SqlQuerySpec("SELECT * FROM c WHERE c.controlRecordId = @id",

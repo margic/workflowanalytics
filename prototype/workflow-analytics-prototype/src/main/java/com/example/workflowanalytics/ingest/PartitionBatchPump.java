@@ -4,6 +4,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
+import com.example.workflowanalytics.metrics.PipelineCounters;
+
 import org.apache.camel.ProducerTemplate;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -20,10 +22,12 @@ public class PartitionBatchPump {
     private static final Logger LOG = LoggerFactory.getLogger(PartitionBatchPump.class);
 
     private final ProducerTemplate template;
+    private final PipelineCounters counters;
     private final Map<Integer, Long> checkpoints = new ConcurrentHashMap<>();
 
-    public PartitionBatchPump(ProducerTemplate template) {
+    public PartitionBatchPump(ProducerTemplate template, PipelineCounters counters) {
         this.template = template;
+        this.counters = counters;
     }
 
     /** Delivers one batch. Returns true and checkpoints when it was stored; false leaves the checkpoint alone. */
@@ -34,6 +38,7 @@ public class PartitionBatchPump {
         try {
             template.requestBodyAndHeader(IngestionRoute.URI, batch, "partitionId", partitionId);
             checkpoints.put(partitionId, batch.get(batch.size() - 1).sequenceNumber());
+            counters.batchIngested(batch.size());
             return true;
         } catch (RuntimeException e) {
             LOG.warn("Partition {} batch {}..{} failed and will be redelivered: {}", partitionId,

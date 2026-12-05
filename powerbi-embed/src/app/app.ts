@@ -2,10 +2,11 @@ import { Component, OnInit, inject, signal, viewChild } from '@angular/core';
 import { PowerBIEmbedModule } from 'powerbi-client-angular';
 import { Embed, IReportEmbedConfiguration, models, Report, service } from 'powerbi-client';
 import { AccountInfo } from '@azure/msal-browser';
-import { embedSettings, useMonitor, useStubReport } from './embed.config';
+import { embedSettings, standaloneView, useStubReport } from './embed.config';
 import { reportTheme } from './report-theme';
 import { PowerBiAuthService } from './powerbi-auth.service';
 import { controlRecordIdOf, describeSelection, ReportSelection } from './report-selection';
+import { PocMetrics } from './poc-metrics';
 import { RouteMonitor } from './route-monitor';
 import { StubReport } from './stub-report';
 import { TimelineDrawer } from './timeline-drawer';
@@ -24,7 +25,7 @@ interface LoggedEvent {
  */
 @Component({
   selector: 'app-root',
-  imports: [PowerBIEmbedModule, RouteMonitor, StubReport, TimelineDrawer],
+  imports: [PocMetrics, PowerBIEmbedModule, RouteMonitor, StubReport, TimelineDrawer],
   templateUrl: './app.html',
   styleUrl: './app.css',
 })
@@ -33,15 +34,24 @@ export class App implements OnInit {
   private readonly timelines = inject(WorkflowTimelineService);
 
   protected readonly stub = useStubReport();
+  /** The monitor or the metrics opened by address, without signing in. */
+  protected readonly standalone = standaloneView();
   /** 'starting' until we know whether someone is signed in. */
-  protected readonly monitor = useMonitor();
-  protected readonly view = signal<'starting' | 'landing' | 'report' | 'monitor'>(
-    this.monitor ? 'monitor' : this.stub ? 'report' : 'starting',
+  protected readonly view = signal<'starting' | 'landing' | 'report' | 'monitor' | 'metrics'>(
+    this.standalone ?? (this.stub ? 'report' : 'starting'),
   );
-  protected readonly status = signal(this.monitor ? 'Pipeline monitor' : this.stub ? 'Stub report' : 'Checking sign-in…');
+  protected readonly status = signal(
+    this.standalone === 'monitor'
+      ? 'Pipeline monitor'
+      : this.standalone === 'metrics'
+        ? 'PoC metrics'
+        : this.stub
+          ? 'Stub report'
+          : 'Checking sign-in…',
+  );
   protected readonly user = signal('');
-  /** Once in the report view, which of the two is showing. The report stays loaded behind the monitor. */
-  protected readonly tab = signal<'report' | 'monitor'>('report');
+  /** Once in the report view, which of the three is showing. The report stays loaded behind the others. */
+  protected readonly tab = signal<'report' | 'monitor' | 'metrics'>('report');
   /** The event log is closed until asked for. */
   protected readonly logOpen = signal(false);
   protected readonly signInError = signal<string | null>(null);
@@ -79,7 +89,7 @@ export class App implements OnInit {
   ]);
 
   async ngOnInit(): Promise<void> {
-    if (this.monitor) {
+    if (this.standalone) {
       return;
     }
     void this.checkPipeline();

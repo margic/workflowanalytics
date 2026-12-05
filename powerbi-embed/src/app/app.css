@@ -58,16 +58,24 @@ h1::before {
   border-radius: 9px;
   background: var(--panel);
 }
-.switch button {
+.switch button,
+.switch a {
   border: none;
   background: none;
   font-size: 0.8rem;
   color: var(--muted);
 }
-.switch button:hover {
+.switch a {
+  padding: 0.3rem 0.7rem;
+  border-radius: 6px;
+  text-decoration: none;
+}
+.switch button:hover,
+.switch a:hover {
   color: var(--text);
 }
-.switch button[aria-current='page'] {
+.switch button[aria-current='page'],
+.switch a[aria-current='page'] {
   background: var(--sky);
   color: var(--panel-deep);
 }

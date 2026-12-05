@@ -4,6 +4,7 @@ import java.io.ByteArrayOutputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.OffsetDateTime;
+import java.util.Comparator;
 import java.util.List;
 import java.util.UUID;
 
@@ -64,13 +65,20 @@ public class AdlsLakeStore implements LakeStore {
 
     @Override
     public List<String> list(String path) {
+        return files(path).stream().map(LakeFile::path).toList();
+    }
+
+    @Override
+    public List<LakeFile> files(String path) {
         try {
-            return fileSystem.listPaths(new ListPathsOptions().setPath(prefix + path).setRecursive(true), null)
+            String from = (prefix + path).replaceAll("/+$", "");
+            return fileSystem.listPaths(new ListPathsOptions().setPath(from.isEmpty() ? null : from).setRecursive(true), null)
                     .stream()
                     .filter(item -> !Boolean.TRUE.equals(item.isDirectory()))
-                    .map(item -> item.getName().substring(prefix.length()))
-                    .filter(name -> !name.substring(name.lastIndexOf('/') + 1).startsWith("."))
-                    .sorted()
+                    .map(item -> new LakeFile(item.getName().substring(prefix.length()), item.getContentLength(),
+                            item.getLastModified().toInstant()))
+                    .filter(file -> !file.path().substring(file.path().lastIndexOf('/') + 1).startsWith("."))
+                    .sorted(Comparator.comparing(LakeFile::path))
                     .toList();
         } catch (DataLakeStorageException e) {
             if (e.getStatusCode() == 404) {

@@ -18,9 +18,13 @@ export const embedSettings = {
   workflowPageName: 'Workflow detail',
 };
 
-/** Open the app with ?view=monitor for the Camel route monitor: no sign-in and no Power BI. */
-export function useMonitor(): boolean {
-  return new URLSearchParams(globalThis.location?.search ?? '').get('view') === 'monitor';
+/**
+ * Open the app with ?view=monitor for the Camel route monitor or ?view=metrics for the PoC metrics:
+ * no sign-in and no Power BI.
+ */
+export function standaloneView(): 'monitor' | 'metrics' | null {
+  const view = new URLSearchParams(globalThis.location?.search ?? '').get('view');
+  return view === 'monitor' || view === 'metrics' ? view : null;
 }
 
 /** Open the app with ?stub=1 to use the stub report: no sign-in and no Power BI, same events and filter calls. */
