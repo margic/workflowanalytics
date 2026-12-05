@@ -1,8 +1,11 @@
 package com.example.workflowanalytics.publisher;
 
 import java.time.Clock;
+import java.time.DayOfWeek;
 import java.time.Duration;
 import java.time.Instant;
+import java.time.ZoneOffset;
+import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
@@ -37,6 +40,10 @@ import org.springframework.stereotype.Component;
  * It first publishes a backfill of workflows that started over the past days, then keeps starting new ones.
  * Each event is published when its own timestamp arrives, so recent workflows are seen in progress and
  * move on while the demo runs.
+ *
+ * With publisher.simulation.days set it runs a simulation instead: that many days of workflows, ending now,
+ * played back in publisher.simulation.minutes. Events keep their simulated timestamps and are published in
+ * timestamp order, so the pipeline sees months of history arrive in about an hour. Then the publisher stops.
  */
 @Component
 @ConditionalOnProperty(name = "publisher.enabled", havingValue = "true")
@@ -58,6 +65,10 @@ public class WorkflowPublisher implements ApplicationRunner {
     private final double duplicateRate;
     private final long seed;
     private final int firstId;
+    private final int simulationDays;
+    private final double simulationMinutes;
+    private final int simulationWorkflowsPerDay;
+    private final int simulationMaxDurationDays;
 
     private final PriorityQueue<Scheduled> queue = new PriorityQueue<>(
             Comparator.comparing(Scheduled::due).thenComparingLong(Scheduled::order));
@@ -72,7 +83,11 @@ public class WorkflowPublisher implements ApplicationRunner {
             @Value("${publisher.tick-ms:5000}") long tickMs,
             @Value("${publisher.duplicate-rate:0.02}") double duplicateRate,
             @Value("${publisher.seed:0}") long seed,
-            @Value("${publisher.first-id:0}") int firstId) {
+            @Value("${publisher.first-id:0}") int firstId,
+            @Value("${publisher.simulation.days:0}") int simulationDays,
+            @Value("${publisher.simulation.minutes:60}") double simulationMinutes,
+            @Value("${publisher.simulation.workflows-per-day:100}") int simulationWorkflowsPerDay,
+            @Value("${publisher.simulation.max-duration-days:14}") int simulationMaxDurationDays) {
         this.settings = settings;
         this.registry = registry;
         this.clock = clock;
@@ -81,6 +96,10 @@ public class WorkflowPublisher implements ApplicationRunner {
         this.livePerMinute = livePerMinute;
         this.tickMs = tickMs;
         this.duplicateRate = duplicateRate;
+        this.simulationDays = simulationDays;
+        this.simulationMinutes = simulationMinutes;
+        this.simulationWorkflowsPerDay = simulationWorkflowsPerDay;
+        this.simulationMaxDurationDays = simulationMaxDurationDays;
         // A fresh seed and id range per run, so two runs into the same lake never reuse a controlRecordId.
         Instant now = clock.instant();
         this.seed = seed != 0 ? seed : now.toEpochMilli();
@@ -92,6 +111,10 @@ public class WorkflowPublisher implements ApplicationRunner {
         nextId = firstId;
         Random random = new Random(seed);
         try (EventHubProducerClient producer = connect()) {
+            if (simulationDays > 0) {
+                simulate(producer, random);
+                return;
+            }
             Instant now = clock.instant();
             if (backfillWorkflows > 0) {
                 schedule(new SyntheticProducer.Options(backfillWorkflows, null, 0, seed, 0.08,
@@ -123,6 +146,52 @@ public class WorkflowPublisher implements ApplicationRunner {
                 Thread.sleep(tickMs);
             }
         }
+    }
+
+    /**
+     * Plays simulationDays of workflows, ending now, in simulationMinutes. Workflows start every day of the
+     * period, fewer at weekends, and last from minutes to simulationMaxDurationDays. An event dated after
+     * the end of the period is never published, which leaves the newest workflows in progress.
+     */
+    private void simulate(EventHubProducerClient producer, Random random) throws InterruptedException {
+        Instant wallStart = clock.instant();
+        Instant simStart = wallStart.minus(Duration.ofDays(simulationDays));
+        double speed = simulationDays * 86_400.0 / (simulationMinutes * 60.0);
+
+        int workflows = 0;
+        for (int day = 0; day < simulationDays; day++) {
+            Instant dayStart = simStart.plus(Duration.ofDays(day));
+            DayOfWeek weekday = dayStart.atZone(ZoneOffset.UTC).getDayOfWeek();
+            double share = weekday == DayOfWeek.SATURDAY || weekday == DayOfWeek.SUNDAY ? 0.25 : 1.0;
+            int starting = (int) Math.round(simulationWorkflowsPerDay * share * (0.75 + 0.5 * random.nextDouble()));
+            if (starting == 0) {
+                continue;
+            }
+            schedule(new SyntheticProducer.Options(starting, null, 0, random.nextLong(), 0.08, day % 3 == 0 ? 1 : 0,
+                    400, simulationMaxDurationDays * 86_400L), dayStart, 86_400L);
+            workflows += starting;
+        }
+        int generated = queue.size();
+        queue.removeIf(event -> event.due().isAfter(wallStart));
+        LOG.info("Simulation: {} workflows starting over {} days from {}, {} events, played in {} minutes ({}x). "
+                + "{} later events are left out, so the newest workflows stay in progress (ids from CR-{})",
+                workflows, simulationDays, simStart, queue.size(), simulationMinutes, Math.round(speed),
+                generated - queue.size(), firstId + 1);
+
+        long tick = Math.min(tickMs, 1_000);
+        long lastReport = 0;
+        while (!queue.isEmpty() && !Thread.currentThread().isInterrupted()) {
+            long elapsedMs = Duration.between(wallStart, clock.instant()).toMillis();
+            Instant simNow = simStart.plusMillis((long) (elapsedMs * speed));
+            publishDue(producer, simNow.isAfter(wallStart) ? wallStart : simNow, random);
+            if (elapsedMs - lastReport >= 30_000) {
+                LOG.info("Simulated to {}: published {} events; {} to go", simNow.truncatedTo(ChronoUnit.MINUTES),
+                        sent, queue.size());
+                lastReport = elapsedMs;
+            }
+            Thread.sleep(tick);
+        }
+        LOG.info("Simulation finished: {} events published for {} workflows", sent, workflows);
     }
 
     /** Generates workflows that start inside the window and queues their events by timestamp. */

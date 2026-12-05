@@ -46,7 +46,7 @@ table OutcomeValue
 		mode: import
 		source =
 				let
-				    Source = AzureStorage.DataLake("https://parquet.dfs.core.windows.net/poc/e2e/reference/"),
+				    Source = AzureStorage.DataLake("https://parquet.dfs.core.windows.net/poc/sim/reference/"),
 				    File = Table.SelectRows(Source, each [Name] = "outcome_value.parquet"){0}[Content],
 				    Result = Parquet.Document(File)
 				in

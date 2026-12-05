@@ -6,10 +6,17 @@ and **Publish** to replace the report in the Service.
 
 ## Data source
 
-Every query reads `https://parquet.dfs.core.windows.net/poc/e2e/`, the folder the Docker pipeline writes
-(`scripts/start-e2e.ps1`). The earlier sample under `poc/reporting/` and `poc/reference/` is untouched and no
-longer read. Privacy level for the source: **Organizational**. After publishing, set OAuth2 credentials for the
-two new sources (`/poc/e2e/reporting/`, `/poc/e2e/reference/`) in the semantic model settings.
+Every query reads one lake folder under `https://parquet.dfs.core.windows.net/poc/`, written by the Docker
+pipeline (`scripts/start-e2e.ps1`). The model currently reads `sim/`, the folder of the simulation scenario
+(three months of history). To report on a normal run, change `sim` to `e2e` in the six storage addresses:
+`expressions.tmdl` and five files in `tables/`, with Power BI Desktop closed.
+
+`Transitions` loads only day folders dated within the last 400 days of the refresh, so a fixed sample ages
+out after that; the `Recent` step in `Transitions.tmdl` sets the window.
+
+Privacy level for the sources: **Organizational**. Each folder is its own pair of data sources
+(`/poc/<folder>/reporting/`, `/poc/<folder>/reference/`): Desktop asks you to sign in the first time, and after
+publishing you set OAuth2 credentials for them in the semantic model settings.
 
 ## Pages
 

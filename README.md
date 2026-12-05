@@ -179,7 +179,9 @@ You need Power BI Desktop and a Power BI Pro (or Premium Per User) licence.
 1. The storage URL appears in six files under
    [`powerbi/workflow-analytics-poc.SemanticModel/definition/`](powerbi/workflow-analytics-poc.SemanticModel/definition/):
    `expressions.tmdl` and five files in `tables/`. Replace
-   `https://parquet.dfs.core.windows.net/poc/e2e/` with your account, container and folder in each.
+   `https://parquet.dfs.core.windows.net/poc/sim/` with your account, container and folder in each. The
+   model currently points at `sim`, the folder of the simulation scenario below; a normal run writes to
+   `e2e`, so use that folder name to report on a normal run.
 2. Open `powerbi/workflow-analytics-poc.pbip` in Power BI Desktop.
 3. When asked for credentials, choose **Organizational account** and sign in as the user with
    `Storage Blob Data Reader`. Set the privacy level to **Organizational**.
@@ -212,6 +214,33 @@ Start the Angular app as above, open `http://localhost:4200` and choose **Sign i
 The model is in Import mode and does not refresh by itself. To see new events in the report, open the `.pbip`
 in Power BI Desktop, choose **Refresh**, then **Publish**. The timeline drawer is always live, because it reads
 Cosmos DB and not Power BI.
+
+## Simulating three months in an hour
+
+The normal run publishes a 14-day backfill and then new workflows in real time, so it takes days to build up
+history, and no workflow lasts longer than about three days. The simulation scenario is a second end-to-end
+run for seeing the pipeline and the report with a longer history:
+
+```powershell
+docker compose down
+.\scripts\start-e2e.ps1 -Scenario simulation
+```
+
+- **Period:** 90 days of workflows, ending now, played back in 60 minutes (2,160 times real speed). Change
+  them with `-SimulationDays` and `-SimulationMinutes`.
+- **Volume:** about 100 workflows start each weekday and about 25 each weekend day, roughly 7,000 workflows and
+  17,000 events in all.
+- **Durations:** about half the workflows stall in one state, so durations vary from minutes up to 14 days and
+  none runs longer. Workflows that started in the last days of the period are left in progress.
+- **Timestamps:** events carry their simulated time and are published in that order, so the pipeline writes
+  one day folder after another, about one simulated day every 40 seconds.
+- **Where it writes:** the lake folder `sim/` instead of `e2e/`, so it does not mix with a normal run. The
+  Lake and Metrics pages follow the pipeline and show it at once. The Power BI model currently reads `sim/`;
+  to report on a normal run instead, change `sim` to `e2e` in the six storage addresses (see "Power BI
+  report" above).
+- **When it ends:** the publisher container exits; the pipeline keeps running so the pages keep working.
+
+`docker compose down` first empties the event hub and Cosmos DB emulators, so the simulation starts clean.
 
 ## Customizing the workflows
 
@@ -252,7 +281,8 @@ definition produces events without code changes. A new column reaches the Parque
   new one is written. No events are lost: they wait in the event hub and are stored once writes resume, and
   Cosmos DB is unaffected. A real deployment would use a managed identity, or a service principal.
 - The compaction lock is in-process, so only one pipeline instance may run.
-- Volumes are tiny: a few thousand events. Nothing here has been load-tested or costed.
+- Volumes are tiny: a few thousand events in a normal run and about 17,000 in the simulation. Nothing here
+  has been load-tested or costed.
 - The Metrics page holds every event time in the pipeline's memory to draw its charts, which suits these
   volumes only.
 

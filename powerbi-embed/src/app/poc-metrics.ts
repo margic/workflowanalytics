@@ -84,6 +84,9 @@ export class PocMetrics implements OnInit {
     })),
   );
 
+  /** About eight labels on the day axis however many days there are, so they do not collide. */
+  protected readonly dayLabelEvery = computed(() => Math.max(1, Math.ceil(this.dayBars().length / 8)));
+
   /** Bytes of reporting file per event row. Small day files carry a fixed overhead, so this falls as days fill. */
   protected readonly bytesPerRow = computed(() => {
     const r = this.reporting();
