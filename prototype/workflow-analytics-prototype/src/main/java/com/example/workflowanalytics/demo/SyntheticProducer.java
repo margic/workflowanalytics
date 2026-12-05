@@ -28,8 +28,18 @@ public class SyntheticProducer {
     public static final int PARTITIONS = 16;
     private static final ObjectMapper JSON = new ObjectMapper();
 
+    /**
+     * @param maxDurationSeconds 0 keeps every wait within a few multiples of its state's SLA, so a workflow
+     *        lasts three days at most. A positive value makes about half the workflows stall in one state,
+     *        so that durations vary from minutes up to this limit and no workflow runs longer than it.
+     */
     public record Options(int workflows, LocalDate firstDay, int days, long seed, double stopEarlyRate,
-            int invalidTransitions, int customers) {
+            int invalidTransitions, int customers, long maxDurationSeconds) {
+
+        public Options(int workflows, LocalDate firstDay, int days, long seed, double stopEarlyRate,
+                int invalidTransitions, int customers) {
+            this(workflows, firstDay, days, seed, stopEarlyRate, invalidTransitions, customers, 0);
+        }
     }
 
     /** What actually happened to one generated workflow. */
@@ -93,6 +103,14 @@ public class SyntheticProducer {
             String outcome = null;
             boolean injectInvalid = invalidLeft > 0 && random.nextInt(Math.max(1, options.workflows() / 20)) == 0;
             int n = 0;
+            // A stall: one wait, early in the workflow, that takes far longer than its SLA allows.
+            long maxMs = options.maxDurationSeconds() * 1000;
+            int stallStep = -1;
+            long stallMs = 0;
+            if (maxMs > 0 && random.nextDouble() < 0.5) {
+                stallStep = 1 + random.nextInt(2);
+                stallMs = (long) (maxMs * (0.05 + 0.95 * Math.pow(random.nextDouble(), 1.5)));
+            }
 
             for (int step = 0; step < 25; step++) {
                 final String current = state;
@@ -107,6 +125,14 @@ public class SyntheticProducer {
                     long dwell = sla == null ? 1_000 + random.nextInt(600_000)
                             : (long) (sla * (random.nextDouble() < 0.15 ? 1.2 + random.nextDouble() * 1.8
                                     : 0.05 + random.nextDouble() * 0.85));
+                    if (step == stallStep) {
+                        dwell = Math.max(dwell, stallMs);
+                    }
+                    if (maxMs > 0) {
+                        // Leave a second for each step that may still follow, so the limit holds to the end.
+                        long left = maxMs - (time.toEpochMilli() - started.toEpochMilli()) - (25 - step) * 1_000L;
+                        dwell = Math.max(1_000, Math.min(dwell, left));
+                    }
                     if (sla != null && dwell > sla) {
                         breaches++;
                     }

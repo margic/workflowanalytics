@@ -198,7 +198,7 @@ table Transitions
 		mode: import
 		source =
 				let
-				    Source = AzureStorage.DataLake("https://parquet.dfs.core.windows.net/poc/e2e/reporting/"),
+				    Source = AzureStorage.DataLake("https://parquet.dfs.core.windows.net/poc/sim/reporting/"),
 				    DayFiles = Table.SelectRows(Source, each [Name] = "day.parquet"),
 				    // The connector may return '=' in folder names escaped as %3D
 				    WithPath = Table.AddColumn(DayFiles, "path", each Text.Replace([Folder Path], "%3D", "="), type text),
@@ -208,9 +208,9 @@ table Transitions
 				        each Date.FromText(Text.BetweenDelimiters([path], "eventDate=", "/"), [Format = "yyyy-MM-dd", Culture = "en-US"]),
 				        type date),
 				    // Filter on the folder-derived date before any file is opened.
-				    // Note: relative to today, so a fixed sample ages out after 90 days.
+				    // Note: relative to today, so a fixed sample ages out after 400 days.
 				    Recent = Table.SelectRows(WithDate,
-				        each [eventDate] >= Date.AddDays(Date.From(DateTime.LocalNow()), -90)),
+				        each [eventDate] >= Date.AddDays(Date.From(DateTime.LocalNow()), -400)),
 				    WithRows = Table.AddColumn(Recent, "Rows", each
 				        let
 				            d = [domain],

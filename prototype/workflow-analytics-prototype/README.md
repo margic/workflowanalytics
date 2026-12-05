@@ -60,6 +60,12 @@ If that window is closed, lake writes fail with `401` once the token expires; th
 stored when a new token is written (`.\scripts\start-e2e.ps1 -RefreshTokenOnly`).
 With `-Lake local` the lake is `./lake-e2e`.
 
+`.\scripts\start-e2e.ps1 -Scenario simulation` runs the publisher in simulation mode instead
+(`publisher.simulation.*`): 90 days of workflows, ending now, played back in 60 minutes with their simulated
+timestamps, written under the lake folder `sim/`. About half the workflows stall in one state, so durations vary
+from minutes up to 14 days (`SyntheticProducer.Options.maxDurationSeconds`). The publisher exits when the period
+has been played. Run `docker compose down` first so the emulators start empty.
+
 The Event Hubs emulator starts only with `ACCEPT_EULA=Y` in a `.env` file beside `docker-compose.yml`.
 
 | Endpoint | Returns |
