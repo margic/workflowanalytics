@@ -9,6 +9,9 @@
       <button type="button" [attr.aria-current]="tab() === 'monitor' ? 'page' : null" (click)="tab.set('monitor')">
         Pipeline monitor
       </button>
+      <button type="button" [attr.aria-current]="tab() === 'lake' ? 'page' : null" (click)="tab.set('lake')">
+        Lake
+      </button>
       <button type="button" [attr.aria-current]="tab() === 'metrics' ? 'page' : null" (click)="tab.set('metrics')">
         Metrics
       </button>
@@ -16,6 +19,7 @@
   } @else if (standalone) {
     <nav class="switch" aria-label="View">
       <a href="/?view=monitor" [attr.aria-current]="standalone === 'monitor' ? 'page' : null">Pipeline monitor</a>
+      <a href="/?view=lake" [attr.aria-current]="standalone === 'lake' ? 'page' : null">Lake</a>
       <a href="/?view=metrics" [attr.aria-current]="standalone === 'metrics' ? 'page' : null">Metrics</a>
     </nav>
   }
@@ -44,6 +48,7 @@
         <button type="button" class="primary" (click)="signIn()">Sign in with Microsoft</button>
         <a href="/?stub=1">Open the stub report, no sign-in</a>
         <a href="/?view=monitor">Monitor the Camel routes</a>
+        <a href="/?view=lake">Browse the lake files</a>
         <a href="/?view=metrics">See the PoC metrics</a>
       </div>
       <p class="note">
@@ -79,6 +84,8 @@
   </main>
 } @else if (view() === 'monitor') {
   <app-route-monitor />
+} @else if (view() === 'lake') {
+  <app-lake-browser />
 } @else if (view() === 'metrics') {
   <app-poc-metrics />
 } @else if (view() === 'starting') {
@@ -86,6 +93,8 @@
 } @else {
   @if (tab() === 'monitor') {
     <app-route-monitor />
+  } @else if (tab() === 'lake') {
+    <app-lake-browser />
   } @else if (tab() === 'metrics') {
     <app-poc-metrics />
   }

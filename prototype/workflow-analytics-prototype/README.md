@@ -65,6 +65,8 @@ The Event Hubs emulator starts only with `ACCEPT_EULA=Y` in a `.env` file beside
 | Endpoint | Returns |
 | :--- | :--- |
 | `GET http://localhost:8085/api/workflows/{controlRecordId}/timeline` | One workflow's transitions from a single-partition Cosmos query, with time in state and SLA per step. The payload is not returned |
+| `GET http://localhost:8085/api/lake/files` | Every file in the lake with its size and when it was last written, for the Angular Lake page |
+| `GET http://localhost:8085/api/lake/file?path=…&rows=50` | One file: the columns and first rows of a Parquet file, or the first lines of a text file. The path is lake-relative |
 | `GET http://localhost:8085/api/demo/recent-workflows` | Demo aid for the Angular stub report: workflows recently seen on the stream, from memory |
 
 Emulator state does not survive `docker compose down`; the lake does. Each publisher run uses a new

@@ -19,12 +19,12 @@ export const embedSettings = {
 };
 
 /**
- * Open the app with ?view=monitor for the Camel route monitor or ?view=metrics for the PoC metrics:
- * no sign-in and no Power BI.
+ * Open the app with ?view=monitor for the Camel route monitor, ?view=lake for the lake files or
+ * ?view=metrics for the PoC metrics: no sign-in and no Power BI.
  */
-export function standaloneView(): 'monitor' | 'metrics' | null {
+export function standaloneView(): 'monitor' | 'lake' | 'metrics' | null {
   const view = new URLSearchParams(globalThis.location?.search ?? '').get('view');
-  return view === 'monitor' || view === 'metrics' ? view : null;
+  return view === 'monitor' || view === 'lake' || view === 'metrics' ? view : null;
 }
 
 /** Open the app with ?stub=1 to use the stub report: no sign-in and no Power BI, same events and filter calls. */

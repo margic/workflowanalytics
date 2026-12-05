@@ -6,6 +6,7 @@ import { embedSettings, standaloneView, useStubReport } from './embed.config';
 import { reportTheme } from './report-theme';
 import { PowerBiAuthService } from './powerbi-auth.service';
 import { controlRecordIdOf, describeSelection, ReportSelection } from './report-selection';
+import { LakeBrowser } from './lake-browser';
 import { PocMetrics } from './poc-metrics';
 import { RouteMonitor } from './route-monitor';
 import { StubReport } from './stub-report';
@@ -25,7 +26,7 @@ interface LoggedEvent {
  */
 @Component({
   selector: 'app-root',
-  imports: [PocMetrics, PowerBIEmbedModule, RouteMonitor, StubReport, TimelineDrawer],
+  imports: [LakeBrowser, PocMetrics, PowerBIEmbedModule, RouteMonitor, StubReport, TimelineDrawer],
   templateUrl: './app.html',
   styleUrl: './app.css',
 })
@@ -37,21 +38,23 @@ export class App implements OnInit {
   /** The monitor or the metrics opened by address, without signing in. */
   protected readonly standalone = standaloneView();
   /** 'starting' until we know whether someone is signed in. */
-  protected readonly view = signal<'starting' | 'landing' | 'report' | 'monitor' | 'metrics'>(
+  protected readonly view = signal<'starting' | 'landing' | 'report' | 'monitor' | 'lake' | 'metrics'>(
     this.standalone ?? (this.stub ? 'report' : 'starting'),
   );
   protected readonly status = signal(
     this.standalone === 'monitor'
       ? 'Pipeline monitor'
-      : this.standalone === 'metrics'
-        ? 'PoC metrics'
-        : this.stub
-          ? 'Stub report'
-          : 'Checking sign-in…',
+      : this.standalone === 'lake'
+        ? 'Lake'
+        : this.standalone === 'metrics'
+          ? 'PoC metrics'
+          : this.stub
+            ? 'Stub report'
+            : 'Checking sign-in…',
   );
   protected readonly user = signal('');
-  /** Once in the report view, which of the three is showing. The report stays loaded behind the others. */
-  protected readonly tab = signal<'report' | 'monitor' | 'metrics'>('report');
+  /** Once in the report view, which tab is showing. The report stays loaded behind the others. */
+  protected readonly tab = signal<'report' | 'monitor' | 'lake' | 'metrics'>('report');
   /** The event log is closed until asked for. */
   protected readonly logOpen = signal(false);
   protected readonly signInError = signal<string | null>(null);
