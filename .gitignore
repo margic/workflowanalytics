@@ -11,6 +11,7 @@ coverage/
 # OS / editor noise
 .DS_Store
 Thumbs.db
+.vscode/
 
 # Local lake written by the pipeline container, and the short-lived ADLS token for it
 /lake-e2e/

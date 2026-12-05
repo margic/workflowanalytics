@@ -427,7 +427,7 @@ cd powerbi-embed; npx ng serve --port 4200
 | `pipeline` | The three routes, the operational-log writer and the timeline API on port 8085 |
 
 *   The Event Hubs emulator starts only with `ACCEPT_EULA=Y` in a git-ignored `.env` file.
-*   The container has no signed-in user, so the script writes a short-lived Entra ID token to `.secrets/token` (git-ignored). It lasts about an hour; `scripts/refresh-adls-token.ps1` keeps it fresh on a longer run. In Azure this is a managed identity.
+*   The container has no signed-in user, so the script writes a short-lived Entra ID token to `.secrets/token` (git-ignored). It lasts about an hour, so the script also opens a minimized window that renews it every 3 minutes (`start-e2e.ps1 -RefreshTokenOnly`). **Limitation:** the pipeline cannot renew the token itself, so lake writes depend on that window staying open and on the `az login` staying valid. Observed on 2026-12-05 with no refresher running: once the token expired every lake call returned `401` (135 ingestion batches, 5 compaction runs and 1 reference run failed in five minutes); checkpoints did not advance, so no events were lost, and after a new token was written the partitions were re-read and caught up in about three minutes without a restart. In Azure this is a managed identity.
 *   `.\scripts\start-e2e.ps1 -Lake local` writes the lake to `./lake-e2e` instead of ADLS.
 *   Emulator state is lost on `docker compose down`; the lake is kept. Each publisher run uses a new `controlRecordId` range.
 *   Power BI does not refresh by itself: open `powerbi/workflow-analytics-poc.pbip`, **Refresh**, **Publish**.
@@ -448,6 +448,7 @@ Observed on 2026-12-05: about 1,580 events published; landing, reporting and ref
 *   Set OAuth2 credentials in the Service for `/poc/e2e/reporting/` and `/poc/e2e/reference/`, then test refresh there.
 *   Move the report from My workspace to a shared workspace, and confirm viewers' Power BI licences (Pro or PPU for user-owns-data).
 *   Replace the user OAuth2 refresh credential with a service principal or workspace identity, then test scheduled refresh.
+*   Give the pipeline its own identity for the lake (a managed identity in Azure, or a service principal locally) in place of the user token that a host window renews (section 10.5). Out of scope for the PoC.
 *   Build the `Date` table. ~~Build the `Unresolved outcomes` and `Invalid transitions` measures.~~ Built.
 *   Check the measures added for the report pages against independently computed values (section 7.1).
 *   Run the acceptance tests not yet run (section 10.4), and replace the in-process compaction lock before running more than one instance.
