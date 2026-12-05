@@ -1,0 +1,79 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "name": "4fa0cc51fd34171f3e5e",
+  "position": {
+    "x": 16,
+    "y": 214,
+    "z": 6000,
+    "height": 240,
+    "width": 620,
+    "tabOrder": 6000
+  },
+  "visual": {
+    "visualType": "clusteredBarChart",
+    "query": {
+      "queryState": {
+        "Category": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Transitions"
+                    }
+                  },
+                  "Property": "fromState"
+                }
+              },
+              "queryRef": "Transitions.fromState",
+              "nativeQueryRef": "fromState",
+              "active": true
+            }
+          ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Workflow"
+                    }
+                  },
+                  "Property": "Avg Time In State (h)"
+                }
+              },
+              "queryRef": "Workflow.Avg Time In State (h)",
+              "nativeQueryRef": "Avg Time In State (h)"
+            }
+          ]
+        }
+      }
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Where workflows wait: average hours in state'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

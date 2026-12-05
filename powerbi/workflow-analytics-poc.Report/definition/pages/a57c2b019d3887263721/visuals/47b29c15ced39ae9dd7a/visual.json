@@ -1,0 +1,186 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "name": "47b29c15ced39ae9dd7a",
+  "position": {
+    "x": 16,
+    "y": 88,
+    "width": 1248,
+    "height": 616,
+    "z": 4000,
+    "tabOrder": 4000
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Workflow"
+                    }
+                  },
+                  "Property": "controlRecordId"
+                }
+              },
+              "queryRef": "Workflow.controlRecordId",
+              "nativeQueryRef": "controlRecordId"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Workflow"
+                    }
+                  },
+                  "Property": "workflowType"
+                }
+              },
+              "queryRef": "Workflow.workflowType",
+              "nativeQueryRef": "workflowType"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Workflow"
+                    }
+                  },
+                  "Property": "status"
+                }
+              },
+              "queryRef": "Workflow.status",
+              "nativeQueryRef": "status"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Workflow"
+                    }
+                  },
+                  "Property": "currentState"
+                }
+              },
+              "queryRef": "Workflow.currentState",
+              "nativeQueryRef": "currentState"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Workflow"
+                    }
+                  },
+                  "Property": "outcome"
+                }
+              },
+              "queryRef": "Workflow.outcome",
+              "nativeQueryRef": "outcome"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Workflow"
+                    }
+                  },
+                  "Property": "channel"
+                }
+              },
+              "queryRef": "Workflow.channel",
+              "nativeQueryRef": "channel"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Workflow"
+                    }
+                  },
+                  "Property": "customerNumber"
+                }
+              },
+              "queryRef": "Workflow.customerNumber",
+              "nativeQueryRef": "customerNumber"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Workflow"
+                    }
+                  },
+                  "Property": "started"
+                }
+              },
+              "queryRef": "Workflow.started",
+              "nativeQueryRef": "started"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Workflow"
+                    }
+                  },
+                  "Property": "lastUpdated"
+                }
+              },
+              "queryRef": "Workflow.lastUpdated",
+              "nativeQueryRef": "lastUpdated"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Workflow"
+                    }
+                  },
+                  "Property": "transitions"
+                }
+              },
+              "queryRef": "Workflow.transitions",
+              "nativeQueryRef": "transitions"
+            }
+          ]
+        }
+      }
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Workflows: select a row to open its live timeline'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

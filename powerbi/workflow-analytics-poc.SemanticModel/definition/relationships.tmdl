@@ -1,0 +1,41 @@
+relationship 2e110254-28ff-46f9-a086-06ff2f1370c0
+	joinOnDateBehavior: datePartOnly
+	fromColumn: Transitions.eventTimestamp
+	toColumn: LocalDateTable_c17cd20f-2bd0-480d-8c11-ab49b77b6315.Date
+
+relationship bb37c7ea-2bc4-4d7c-82af-963931e3ec41
+	joinOnDateBehavior: datePartOnly
+	fromColumn: Transitions.eventDate
+	toColumn: LocalDateTable_98762ba2-1c6a-4755-a83e-3633181c3b4b.Date
+
+relationship 3b938ca2-a12e-40a6-845e-3ba66e2ef2db
+	joinOnDateBehavior: datePartOnly
+	fromColumn: Workflow.started
+	toColumn: LocalDateTable_33ef2ca7-7677-43d5-a447-02b308346eda.Date
+
+relationship 49815480-a19e-401e-ac9d-c2499de07c54
+	joinOnDateBehavior: datePartOnly
+	fromColumn: Workflow.lastUpdated
+	toColumn: LocalDateTable_aae8fd06-eeae-4357-84da-c8a55d802006.Date
+
+relationship 78ede5f8-aba8-4c15-92d7-d1c31dc33560
+	joinOnDateBehavior: datePartOnly
+	fromColumn: Workflow.startedDate
+	toColumn: LocalDateTable_524bb385-976b-44c7-b79c-e29f76da48a6.Date
+
+relationship AutoDetected_d19de084-a336-46b0-92ad-2848f791958c
+	fromColumn: Transitions.controlRecordId
+	toColumn: Workflow.controlRecordId
+
+relationship AutoDetected_33edda27-4fcc-452b-973d-c562abed6bf3
+	fromColumn: Transitions.transitionKey
+	toColumn: TransitionDefinition.transitionKey
+
+relationship AutoDetected_fb75ef2b-a72d-469d-990d-b39913303bad
+	fromColumn: Workflow.outcomeKey
+	toColumn: OutcomeValue.outcomeKey
+
+relationship 2976d86e-fac1-f0e9-19d5-303a882eefa5
+	fromColumn: Transitions.fromStateKey
+	toColumn: State.stateKey
+

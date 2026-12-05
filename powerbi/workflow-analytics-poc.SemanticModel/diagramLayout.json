@@ -1,0 +1,100 @@
+{
+  "version": "1.1.0",
+  "diagrams": [
+    {
+      "ordinal": 0,
+      "scrollPosition": {
+        "x": 0,
+        "y": 294.28570556640625
+      },
+      "nodes": [
+        {
+          "location": {
+            "x": 50,
+            "y": 281.40092354270456
+          },
+          "nodeIndex": "OutcomeValue",
+          "nodeLineageTag": "bd31f8e0-1c18-4647-bf12-b09e58cdcb5c",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 272.59849940403211,
+            "y": -50
+          },
+          "nodeIndex": "State",
+          "nodeLineageTag": "b268a399-f7d9-4f07-8614-4584fa53b6fa",
+          "size": {
+            "height": 248,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 874.27942958860729,
+            "y": 354.7265040740906
+          },
+          "nodeIndex": "TransitionDefinition",
+          "nodeLineageTag": "0a876c98-8327-42d1-96b3-fde5af23fe2d",
+          "size": {
+            "height": 224,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 588.26552093045757,
+            "y": 551.57822065896949
+          },
+          "nodeIndex": "Transitions",
+          "nodeLineageTag": "e498c8ee-6fb3-424c-ac11-9190dfefed48",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 217.64834187276523,
+            "y": 534.55880243957938
+          },
+          "nodeIndex": "Workflow",
+          "nodeLineageTag": "41fa3ea9-d261-4e0b-b67d-e2f91db81c9c",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 504.623374904546,
+            "y": 250.14501272004668
+          },
+          "nodeIndex": "WorkflowType",
+          "nodeLineageTag": "8064ed1f-7fcf-4b2b-a28e-438ef985337e",
+          "size": {
+            "height": 248,
+            "width": 234
+          },
+          "zIndex": 0
+        }
+      ],
+      "name": "All tables",
+      "zoomValue": 100,
+      "pinKeyFieldsToTop": false,
+      "showExtraHeaderInfo": false,
+      "hideKeyFieldsWhenCollapsed": false,
+      "tablesLocked": false
+    }
+  ],
+  "selectedDiagram": "All tables",
+  "defaultDiagram": "All tables"
+}

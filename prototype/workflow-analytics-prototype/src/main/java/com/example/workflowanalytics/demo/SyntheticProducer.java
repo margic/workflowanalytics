@@ -49,6 +49,16 @@ public class SyntheticProducer {
     }
 
     public Generated generate(ValidatedMetadata metadata, Options options) {
+        return generate(metadata, options, options.firstDay().atStartOfDay().toInstant(ZoneOffset.UTC),
+                options.days() * 86_400L, 0);
+    }
+
+    /**
+     * Generates workflows that start at a random moment in the window. Ids continue after {@code idOffset},
+     * so several calls can feed one stream without reusing a controlRecordId.
+     */
+    public Generated generate(ValidatedMetadata metadata, Options options, Instant windowStart, long windowSeconds,
+            int idOffset) {
         Random random = new Random(options.seed());
         List<WorkflowDefinition> definitions = metadata.definitions();
         List<Pending> pending = new ArrayList<>();
@@ -61,7 +71,7 @@ public class SyntheticProducer {
             WorkflowDefinition def = definitions.get(random.nextInt(definitions.size()));
             String type = def.workflow().type();
             int version = def.workflow().version();
-            String controlRecordId = String.format("CR-%06d", w + 1);
+            String controlRecordId = String.format("CR-%06d", idOffset + w + 1);
             int partition = partitionOf(controlRecordId);
 
             Map<String, Object> variables = new LinkedHashMap<>();
@@ -76,8 +86,7 @@ public class SyntheticProducer {
             variables.put(outcomeDef.variable(), null);
             List<String> outcomeValues = new ArrayList<>(outcomeDef.values().keySet());
 
-            Instant time = options.firstDay().atStartOfDay().toInstant(ZoneOffset.UTC)
-                    .plusSeconds((long) (random.nextDouble() * options.days() * 86_400));
+            Instant time = windowStart.plusSeconds((long) (random.nextDouble() * windowSeconds));
             Instant started = time;
             Instant enteredState = null;
             String state = null;

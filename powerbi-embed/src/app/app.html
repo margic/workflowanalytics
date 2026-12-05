@@ -8,31 +8,51 @@
 
 <section class="toolbar">
   <label>
-    Workflow type (Angular → Power BI filter)
+    Workflow type
     <select #wt (change)="filterWorkflowType(wt.value)">
       @for (t of workflowTypes; track t) {
         <option [value]="t">{{ t || 'All' }}</option>
       }
     </select>
   </label>
-  @if (selectedWorkflowId()) {
-    <span class="drill">Selected workflow: <strong>{{ selectedWorkflowId() }}</strong> (timeline drawer would open here)</span>
+  @if (pages().length) {
+    <nav aria-label="Report pages">
+      @for (p of pages(); track p.name) {
+        <button type="button" (click)="goToPage(p.name)">{{ p.displayName }}</button>
+      }
+    </nav>
   }
+  <span class="hint">Select a workflow row in the report to open its live timeline.</span>
 </section>
 
-<main>
-  @if (embedConfig(); as config) {
+<main [class.with-drawer]="selectedWorkflowId()">
+  @if (stub) {
+    <app-stub-report class="report-frame" (dataSelected)="onDataSelected($event)" />
+  } @else if (embedConfig(); as config) {
     <powerbi-report [embedConfig]="config" [eventHandlers]="eventHandlers" cssClassName="report-frame"></powerbi-report>
   } @else {
     <div class="report-frame placeholder">{{ status() }}</div>
   }
 
   <aside>
-    <h2>Event log</h2>
-    <ol>
-      @for (e of events(); track $index) {
-        <li><span class="t">{{ e.time }}</span> <b>{{ e.name }}</b> {{ e.detail }}</li>
-      }
-    </ol>
+    @if (selectedWorkflowId(); as id) {
+      <app-timeline-drawer
+        [controlRecordId]="id"
+        [timeline]="timeline()"
+        [error]="timelineError()"
+        [canShowInReport]="!stub"
+        (closed)="closeTimeline()"
+        (refresh)="openTimeline(id)"
+        (showInReport)="showInReport($event)"
+      />
+    }
+    <details class="log" [open]="!selectedWorkflowId()">
+      <summary>Event log ({{ events().length }})</summary>
+      <ol>
+        @for (e of events(); track $index) {
+          <li><span class="t">{{ e.time }}</span> <b>{{ e.name }}</b> {{ e.detail }}</li>
+        }
+      </ol>
+    </details>
   </aside>
 </main>

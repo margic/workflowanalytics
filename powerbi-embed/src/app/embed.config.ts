@@ -12,4 +12,13 @@ export const embedSettings = {
   workspaceId: null as string | null,
   /** Delegated Power BI permission requested by the app (embed for your organization / user owns data). */
   scopes: ['https://analysis.windows.net/powerbi/api/Report.Read.All'],
+  /** Backend API that reads one workflow's events from Cosmos DB (the pipeline container). */
+  timelineApi: 'http://localhost:8085',
+  /** The report page that lists one workflow's transitions, opened by "Show in report". */
+  workflowPageName: 'Workflow detail',
 };
+
+/** Open the app with ?stub=1 to use the stub report: no sign-in and no Power BI, same events and filter calls. */
+export function useStubReport(): boolean {
+  return new URLSearchParams(globalThis.location?.search ?? '').has('stub');
+}

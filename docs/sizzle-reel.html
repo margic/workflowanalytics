@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Workflow Transitions to Power BI — Sizzle Reel v3</title>
+<title>Workflow Transitions to Power BI — Sizzle Reel v4</title>
 <style>
   @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap');
   :root{
@@ -103,6 +103,10 @@
   .tl li{position:relative;padding:0 0 11px 16px;font-size:11px;line-height:1.45}
   .tl li::before{content:"";position:absolute;left:-6px;top:3px;width:10px;height:10px;border-radius:50%;background:var(--teal);border:2px solid var(--panel2)}
   .tl li.end::before{background:var(--amber)}
+  .tabs{display:flex;gap:6px;margin-top:10px;font-size:10.5px}
+  .tabs span,.tabs button{padding:3px 9px;border-radius:5px;border:1px solid var(--line);color:var(--dim);background:var(--panel)}
+  .tabs button{color:var(--soft);font-size:inherit} .tabs button.on{border-color:var(--amber);color:#fcd34d;background:rgba(251,191,36,.1)}
+  .row.hidden{display:none}
 </style>
 </head>
 <body>
@@ -347,8 +351,8 @@
           </ul>
         </div>
         <div class="card" style="border-color:rgba(251,191,36,.35)">
-          <h3 class="amber">Prototype test</h3>
-          <p>Kill an instance mid-batch. After compaction, the row count must equal the events sent.</p>
+          <h3 class="amber">As built in the prototype</h3>
+          <p>An Azure SDK batch listener hands each partition's batch straight to the route, with no in-memory aggregation, and checkpoints only after the landing files are stored. Tested with a storage failure mid-batch and a replay.</p>
         </div>
       </div>
     </div>
@@ -597,8 +601,8 @@
   <!-- 9 DEMO -->
   <section class="slide">
     <div class="head" style="display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:10px">
-      <div><span class="eyebrow amber">Interactive mock</span><h2>Click a workflow, see its live timeline</h2></div>
-      <span class="pill" style="font-weight:600;letter-spacing:0">Click a row · illustrative data</span>
+      <div><span class="eyebrow amber">Mock of the running prototype</span><h2>Click a workflow, see its live timeline</h2></div>
+      <span class="pill" style="font-weight:600;letter-spacing:0">Click a row, then Show in report · illustrative data</span>
     </div>
     <div class="shell">
       <div class="shellbar">
@@ -611,12 +615,17 @@
             <div><div class="eyebrow amber" style="font-size:10px">Embedded Power BI report</div><div style="font-size:13px;font-weight:600">loan-origination · last 30 days</div></div>
             <span class="mono" style="font-size:10.5px;background:var(--line);padding:3px 8px;border-radius:4px;color:var(--soft)">Import mode</span>
           </div>
+          <div class="tabs" id="tabs">
+            <span>Overview</span><span>Outcomes</span><span>Time in state</span>
+            <button id="tabList" class="on" onclick="showPage('list')">Workflows</button>
+            <button id="tabDetail" onclick="showPage('detail')">Workflow detail</button>
+          </div>
           <div class="kpis">
             <div class="kpi"><div>Workflows started</div><div>29,640</div></div>
             <div class="kpi"><div>Broker channel → declined</div><div class="rose">1,204</div></div>
             <div class="kpi"><div>Longest wait</div><div class="sky">Manual review</div></div>
           </div>
-          <div class="note">Workflow table visual. Selecting a row raises <span class="mono amber">dataSelected</span> with its <span class="mono">controlRecordId</span>.</div>
+          <div class="note" id="pageNote"></div>
           <button class="row sel" onclick="inspect('CR-90412',this)"><span class="mono sky" style="font-weight:700">CR-90412</span><span>HELOC · Broker</span><span class="mono muted">MANUAL_REVIEW</span><span class="badge b-run">IN PROGRESS</span></button>
           <button class="row" onclick="inspect('CR-90488',this)"><span class="mono sky" style="font-weight:700">CR-90488</span><span>Mortgage · Broker</span><span class="mono muted">CLOSED</span><span class="badge b-bad">DECLINED</span></button>
           <button class="row" onclick="inspect('CR-90501',this)"><span class="mono sky" style="font-weight:700">CR-90501</span><span>HELOC · Direct</span><span class="mono muted">CLOSED</span><span class="badge b-ok">APPROVED</span></button>
@@ -628,6 +637,10 @@
           </div>
           <div class="mono" id="tlQuery" style="font-size:10.5px;color:var(--muted);margin-top:8px;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:6px 8px"></div>
           <ul class="tl mono" id="tl"></ul>
+          <div style="display:flex;gap:8px;align-items:center;margin-bottom:8px">
+            <button class="navbtn" onclick="showPage('detail')">Show in report</button>
+            <span class="note" style="margin:0">Filters the report to this workflow and opens Workflow detail.</span>
+          </div>
           <div class="note" style="border-top:1px solid var(--line);padding-top:8px">Angular passes the id to the backend API, which reads every event for that workflow from one Cosmos partition. Power BI never touches Cosmos.</div>
         </div>
       </div>
@@ -638,42 +651,40 @@
   <section class="slide">
     <div class="head">
       <span class="eyebrow green">Feasibility prototype</span>
-      <h2>What we built, and what Power BI has now proved</h2>
-      <p class="sub">The pipeline is built for real. Power BI Desktop and the Power BI Service read the sample lake from ADLS Gen2 with Entra ID only, and the numbers match the files.</p>
+      <h2>It runs end to end: event to report to live timeline</h2>
+      <p class="sub">One command starts the emulators, a publisher and the pipeline in Docker. Events land as Parquet on the real ADLS Gen2 account, Power BI reads them, and the Angular app drills from a report row to Cosmos.</p>
     </div>
     <div class="g g3" style="align-items:start">
       <div class="card" style="border-color:rgba(52,211,153,.4)">
-        <h3 class="green">Built for real</h3>
+        <h3 class="green">Pipeline, running in Docker</h3>
         <ul>
-          <li>All three Camel routes in one Spring Boot app.</li>
-          <li>A real ADLS Gen2 account, so files land on the true endpoint.</li>
-          <li>Event Hubs emulator with 16 partitions, keyed by <span class="mono">controlRecordId</span>.</li>
-          <li>A stub metadata server with sample definitions, including two versions of one workflow.</li>
-          <li>A synthetic producer that walks the definitions, with duplicates, late events and invalid transitions injected.</li>
+          <li>Event Hubs emulator, 16 partitions, keyed by <span class="mono">controlRecordId</span>; Cosmos DB emulator as the operational log.</li>
+          <li>A publisher walks the definitions: 600 workflows backfilled over 14 days, then about six new ones a minute, with duplicates injected.</li>
+          <li>All three Camel routes in one Spring Boot app, writing to the real ADLS Gen2 account with Entra ID only.</li>
+          <li>Checkpoint only after the landing files are stored.</li>
         </ul>
       </div>
       <div class="card" style="border-color:rgba(56,189,248,.4)">
-        <h3 class="sky">Verified in Power BI</h3>
+        <h3 class="sky">Power BI</h3>
         <ul>
-          <li><b>Desktop:</b> ZSTD Parquet loads unchanged. 1,292 transitions, 500 workflows; every measure matches the files.</li>
-          <li><b>Service:</b> published, OAuth2 credentials, refresh in ~6&nbsp;s with no gateway.</li>
-          <li><b>Script fixes:</b> decode <span class="mono">%3D</span> in folder paths, timestamps to UTC, replace auto-detected relationships.</li>
-          <li><b>Access:</b> <span class="mono">Storage Blob Data Reader</span> on the container; shared key stays off.</li>
+          <li><b>Read path verified:</b> ZSTD Parquet loads unchanged in Desktop and the Service; on the first sample every measure matched the files.</li>
+          <li><b>Six report pages:</b> Overview, Outcomes, Time in state, Workflows, Workflow detail, and the original check table.</li>
+          <li><b>Live run:</b> 622 workflows and 1,571 transitions after a Desktop refresh; 127 SLA breaches, 6 invalid transitions.</li>
+          <li>Report and model are text files in the repository.</li>
         </ul>
       </div>
       <div class="card" style="border-color:rgba(251,191,36,.4)">
-        <h3 class="amber">Angular embed — in progress</h3>
+        <h3 class="amber">Angular drill-down, working</h3>
         <ul>
-          <li><span class="mono">powerbi-client-angular</span> + MSAL sign-in, single-tenant SPA registration, no secret.</li>
-          <li>Embed URL from the REST API; workflow-type filter and <span class="mono">dataSelected</span> wired.</li>
-          <li>Builds and tests pass; report render after sign-in still to confirm.</li>
+          <li>Report renders after Entra sign-in; no secret in the app.</li>
+          <li>A row on Workflows raises <span class="mono">dataSelected</span>; the drawer shows that workflow's transitions from one Cosmos partition.</li>
+          <li>"Show in report" filters the report and opens Workflow detail: the same transitions, from the lake.</li>
         </ul>
-        <p class="note">Still open: scheduled refresh with a service principal, a shared workspace and licences.</p>
       </div>
     </div>
     <div class="card" style="margin-top:14px;border-color:rgba(192,132,252,.35);display:flex;gap:18px;align-items:center;padding:11px 16px">
-      <span class="tag prop" style="flex:none">OPEN BEFORE BUILD</span>
-      <p>Confirm the three producer changes · share a sample definition YAML · name three to five attributes to slice by · add a workflow-level table for drill-through.</p>
+      <span class="tag prop" style="flex:none">NOT YET PROVEN</span>
+      <p>Refresh in the Service on the new folders, and scheduled refresh with a service principal · the new report measures checked against independent values · kill and rebalance tests with two instances · shared workspace and licences · the three producer changes confirmed.</p>
     </div>
   </section>
 
@@ -775,9 +786,30 @@
       ['Tue 15:40','UNDERWRITING_DECIDED','UNDERWRITING → CLOSED','4h 22m in UNDERWRITING · decisionResult = APPROVED', true]
     ]
   };
+  // Demo: report pages. "Workflow detail" is the Workflows page filtered to the selected controlRecordId.
+  let selectedId = null, page = 'list';
+  function showPage(p){
+    page = p;
+    document.getElementById('tabList').classList.toggle('on', p === 'list');
+    document.getElementById('tabDetail').classList.toggle('on', p === 'detail');
+    document.querySelectorAll('.row').forEach(r => r.classList.toggle('hidden', p === 'detail' && !r.classList.contains('sel')));
+    const note = document.getElementById('pageNote');
+    note.textContent = '';
+    if (p === 'detail') {
+      note.append('Angular applied a filter on ');
+      const m = document.createElement('span'); m.className = 'mono amber'; m.textContent = "controlRecordId = '" + selectedId + "'";
+      note.append(m, '. This page shows that workflow from the lake; the drawer shows it live from Cosmos.');
+    } else {
+      note.append('Workflow table visual. Selecting a row raises ');
+      const m = document.createElement('span'); m.className = 'mono amber'; m.textContent = 'dataSelected';
+      note.append(m, ' with its controlRecordId.');
+    }
+  }
   function inspect(id, btn){
+    selectedId = id;
     document.querySelectorAll('.row').forEach(r => r.classList.remove('sel'));
     if (btn) btn.classList.add('sel');
+    showPage(page === 'detail' ? 'list' : page);
     document.getElementById('tlQuery').textContent = "SELECT * FROM c WHERE c.controlRecordId = '" + id + "' ORDER BY c.timestamp";
     const tl = document.getElementById('tl'); tl.textContent = '';
     timelines[id].forEach(([t, ev, move, note, end]) => {

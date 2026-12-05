@@ -1,0 +1,168 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "name": "f61ccab98fbf07a86b03",
+  "position": {
+    "x": 8.9184040063143,
+    "y": 0,
+    "z": 0,
+    "height": 1061.2900767514018,
+    "width": 1808.2064122802244,
+    "tabOrder": 0
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Workflow"
+                    }
+                  },
+                  "Property": "channel"
+                }
+              },
+              "queryRef": "Workflow.channel",
+              "nativeQueryRef": "channel"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Workflow"
+                    }
+                  },
+                  "Property": "outcome"
+                }
+              },
+              "queryRef": "Workflow.outcome",
+              "nativeQueryRef": "outcome"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Workflow"
+                    }
+                  },
+                  "Property": "workflowType"
+                }
+              },
+              "queryRef": "Workflow.workflowType",
+              "nativeQueryRef": "workflowType"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Workflow"
+                    }
+                  },
+                  "Property": "Workflows"
+                }
+              },
+              "queryRef": "Workflow.Workflows",
+              "nativeQueryRef": "Workflows"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Workflow"
+                    }
+                  },
+                  "Property": "Failed Workflows"
+                }
+              },
+              "queryRef": "Workflow.Failed Workflows",
+              "nativeQueryRef": "Failed Workflows"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true
+  },
+  "filterConfig": {
+    "filters": [
+      {
+        "name": "cd4785285f8536a2ba43",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "Workflow"
+              }
+            },
+            "Property": "channel"
+          }
+        },
+        "type": "Categorical"
+      },
+      {
+        "name": "d25c3b545267a189aa34",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "Workflow"
+              }
+            },
+            "Property": "outcome"
+          }
+        },
+        "type": "Categorical"
+      },
+      {
+        "name": "8eaa963569371954ec47",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "Workflow"
+              }
+            },
+            "Property": "workflowType"
+          }
+        },
+        "type": "Categorical"
+      },
+      {
+        "name": "86bcb8e3e7d5bb50c61d",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "Workflow"
+              }
+            },
+            "Property": "Workflows"
+          }
+        },
+        "type": "Advanced"
+      },
+      {
+        "name": "b50a54fe48339c9880de",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "Workflow"
+              }
+            },
+            "Property": "Failed Workflows"
+          }
+        },
+        "type": "Advanced"
+      }
+    ]
+  }
+}

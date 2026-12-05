@@ -1,0 +1,45 @@
+expression Diagnostics =
+		let
+		    Src = AzureStorage.DataLake("https://parquet.dfs.core.windows.net/poc/e2e/reporting/"),
+		    Files = Table.SelectRows(Src, each [Name] = "day.parquet"),
+		    RawLending = Parquet.Document(Table.SelectRows(Files, each Text.Contains([Folder Path], "lending")){0}[Content]),
+		    RawSchema = Table.Schema(RawLending),
+		    RawType = (c) => RawSchema{[Name = c]}[TypeName],
+		    T = Transitions,
+		    FinalSchema = Table.Schema(T),
+		    FinalType = (c) => FinalSchema{[Name = c]}[TypeName],
+		    Onb = Table.SelectRows(T, each [domain] = "onboarding"),
+		    Len = Table.SelectRows(T, each [domain] = "lending"),
+		    NN = (tbl, cols) => Text.Combine(List.Transform(cols, (c) => c & "=" & Text.From(List.Count(List.RemoveNulls(Table.Column(tbl, c))))), ", "),
+		    Checks = #table({"check", "value"}, {
+		        {"files", Table.RowCount(Files)},
+		        {"folderPathSample", Files{0}[Folder Path]},
+		        {"transitionsRows", Table.RowCount(T)},
+		        {"lendingRows", Table.RowCount(Len)},
+		        {"onboardingRows", Table.RowCount(Onb)},
+		        {"distinctWorkflows", List.Count(List.Distinct(T[controlRecordId]))},
+		        {"domains", Text.Combine(List.Distinct(T[domain]), ",")},
+		        {"eventDate min/max", Text.From(List.Min(T[eventDate])) & " / " & Text.From(List.Max(T[eventDate]))},
+		        {"RAW eventTimestamp", RawType("eventTimestamp")},
+		        {"RAW definitionVersion", RawType("definitionVersion")},
+		        {"RAW timeInFromStateMs", RawType("timeInFromStateMs")},
+		        {"RAW amount", RawType("amount")},
+		        {"RAW CR first ts (lending file 1)", Text.From(List.Min(RawLending[eventTimestamp]))},
+		        {"FINAL eventTimestamp", FinalType("eventTimestamp")},
+		        {"FINAL definitionVersion", FinalType("definitionVersion")},
+		        {"FINAL timeInFromStateMs", FinalType("timeInFromStateMs")},
+		        {"FINAL amount", FinalType("amount")},
+		        {"FINAL eventDate", FinalType("eventDate")},
+		        {"CR-000179 first event", Text.From(List.Min(Table.SelectRows(T, each [controlRecordId] = "CR-000179")[eventTimestamp]))},
+		        {"onboarding non-null", NN(Onb, {"product", "loanPurpose", "amount", "kycLevel", "branch", "customerNumber", "channel"})},
+		        {"lending non-null", NN(Len, {"product", "loanPurpose", "amount", "kycLevel", "branch", "customerNumber", "channel"})}
+		    }),
+		    Result = Table.TransformColumns(Checks, {{"value", Text.From, type text}})
+		in
+		    Result
+	lineageTag: eb796bda-742d-4dad-8da5-2938c4ed0af8
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

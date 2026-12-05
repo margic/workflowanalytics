@@ -27,21 +27,49 @@ h1 {
 .toolbar {
   display: flex;
   align-items: center;
-  gap: 1.5rem;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
   padding: 0.5rem 1rem;
   font-size: 0.85rem;
+  border-bottom: 1px solid #eaeef2;
 }
 .toolbar select {
   margin-left: 0.5rem;
+  font: inherit;
 }
-.drill {
-  color: #0969da;
+.toolbar nav {
+  display: flex;
+  gap: 0.35rem;
+}
+.toolbar button {
+  font: inherit;
+  padding: 0.2rem 0.6rem;
+  border: 1px solid #d0d7de;
+  border-radius: 6px;
+  background: #f6f8fa;
+  color: #1f2328;
+  cursor: pointer;
+}
+.toolbar button:hover {
+  background: #eaeef2;
+}
+.toolbar button:focus-visible {
+  outline: 2px solid #0969da;
+  outline-offset: 1px;
+}
+.hint {
+  margin-left: auto;
+  color: #57606a;
+  font-size: 0.78rem;
 }
 main {
   flex: 1;
   display: grid;
-  grid-template-columns: 1fr 22rem;
+  grid-template-columns: 1fr 18rem;
   min-height: 0;
+}
+main.with-drawer {
+  grid-template-columns: 1fr 26rem;
 }
 ::ng-deep .report-frame {
   height: 100%;
@@ -56,20 +84,35 @@ main {
   color: #57606a;
 }
 aside {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
   border-left: 1px solid #d0d7de;
-  padding: 0 0.75rem;
-  overflow: auto;
+}
+app-timeline-drawer {
+  flex: 1;
+}
+.log {
+  padding: 0.5rem 0.75rem;
   font-size: 0.75rem;
+  border-top: 1px solid #eaeef2;
+  overflow: auto;
+  max-height: 100%;
 }
-aside h2 {
-  font-size: 0.9rem;
+aside:has(app-timeline-drawer) .log {
+  max-height: 30%;
 }
-aside ol {
+.log summary {
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.log ol {
   list-style: none;
   padding: 0;
-  margin: 0;
+  margin: 0.4rem 0 0;
 }
-aside li {
+.log li {
   padding: 0.25rem 0;
   border-bottom: 1px solid #eaeef2;
   word-break: break-word;

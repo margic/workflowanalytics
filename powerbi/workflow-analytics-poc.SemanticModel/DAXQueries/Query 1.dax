@@ -1,0 +1,16 @@
+EVALUATE
+ROW (
+    "Workflows", [Workflows],
+    "InProgress", [Workflows In Progress],
+    "Failed", [Failed Workflows],
+    "FailureRate", [Failure Rate],
+    "AvgMin", [Avg Time In State (min)],
+    "SLABreaches", [SLA Breaches],
+    "TransitionRows", COUNTROWS ( Transitions ),
+    "LoanStartedNov28to30", CALCULATE ( [Workflows], Workflow[workflowType] = "loan-origination", Workflow[startedDate] >= DATE ( 2026, 11, 28 ), Workflow[startedDate] <= DATE ( 2026, 11, 30 ) ),
+    "BrokerDeclined", CALCULATE ( [Workflows], Workflow[channel] = "BROKER", Workflow[outcome] = "DECLINED" )
+)
+
+EVALUATE
+SUMMARIZECOLUMNS ( Workflow[workflowType], Workflow[channel], Workflow[outcome], "Workflows", [Workflows] )
+ORDER BY Workflow[workflowType], Workflow[channel], Workflow[outcome]

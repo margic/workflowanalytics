@@ -8,7 +8,7 @@ A standalone Spring Boot + Apache Camel prototype of the three routes in the PoC
 | 2. Compaction | `direct:compact` | Landing files → one deduplicated `day.parquet` per domain and day |
 | 3. Reference | `direct:publishReference` | Workflow definition YAML → reference tables |
 
-It needs no Azure services. Storage is a local folder, events are synthetic, and workflow
+By default it needs no Azure services (for the Docker run with emulators and ADLS, see End-to-end mode). Storage is a local folder, events are synthetic, and workflow
 definitions are read from `metadata/`.
 
 ## Run
@@ -32,12 +32,48 @@ lake/
   quarantine/partition=NN/seq-….jsonl                                          (only if events were unreadable)
 ```
 
+## End-to-end mode (Docker)
+
+No JDK or Maven is needed on the host; the image builds the app. From the repository root:
+
+```powershell
+.\scripts\start-e2e.ps1
+```
+
+```powershell
+.\scripts\start-e2e.ps1 -Lake local
+```
+
+This starts five containers (see `docker-compose.yml`):
+
+| Container | Role |
+| :--- | :--- |
+| `eventhubs` + `azurite` | Event Hubs emulator: hub `control-record-events`, 16 partitions, consumer groups `analytics` and `operational-log` |
+| `cosmos` | Cosmos DB emulator (Linux, HTTPS): database `workflow`, container `controlRecords`, partition key `/controlRecordId` |
+| `publisher` | Profile `publisher`. `WorkflowPublisher` walks the definitions and publishes one event per transition, keyed by `controlRecordId`: a backfill over the past 14 days, then new workflows continuously. Each event is sent when its own timestamp arrives, so recent workflows are in progress and move on while you watch |
+| `pipeline` | Profile `e2e`. `IngestionListener` (group `analytics`) feeds Route 1 and checkpoints to Azurite after the landing files are stored; Routes 2 and 3 run on timers; `OperationalLogWriter` (group `operational-log`) keeps every event in Cosmos; `TimelineController` serves the drawer on port 8085 |
+
+With `-Lake adls` (the default) the lake is `AdlsLakeStore`: the account in `adls.endpoint`, filesystem `poc`,
+folder `e2e/`. The container has no signed-in user, so the script writes a short-lived Entra ID token to
+`.secrets/token` (git-ignored) with your `az login`; `scripts/refresh-adls-token.ps1` keeps it fresh on a long run.
+With `-Lake local` the lake is `./lake-e2e`.
+
+The Event Hubs emulator starts only with `ACCEPT_EULA=Y` in a `.env` file beside `docker-compose.yml`.
+
+| Endpoint | Returns |
+| :--- | :--- |
+| `GET http://localhost:8085/api/workflows/{controlRecordId}/timeline` | One workflow's transitions from a single-partition Cosmos query, with time in state and SLA per step. The payload is not returned |
+| `GET http://localhost:8085/api/demo/recent-workflows` | Demo aid for the Angular stub report: workflows recently seen on the stream, from memory |
+
+Emulator state does not survive `docker compose down`; the lake does. Each publisher run uses a new
+`controlRecordId` range, so runs do not collide in the lake.
+
 ## What stands in for what
 
 | Real component | In the prototype | Where to swap |
 | :--- | :--- | :--- |
-| Event Hubs partition listener | `PartitionBatchPump`: hands a batch to Route 1 and checkpoints only on success | Azure SDK batch callback calling `direct:ingestBatch` |
-| ADLS Gen2 | `LocalLakeStore` (local folder, temp file + atomic rename) | another `LakeStore` implementation |
+| Event Hubs partition listener | `PartitionBatchPump`: hands a batch to Route 1 and checkpoints only on success | `IngestionListener`, used in end-to-end mode |
+| ADLS Gen2 | `LocalLakeStore` (local folder, temp file + atomic rename) | `AdlsLakeStore`, used in end-to-end mode |
 | Metadata resource server | `MetadataSource` reading `metadata/catalogue.yaml` and `metadata/definitions/*.yaml` | HTTP client in `MetadataSource` |
 | Workflow engine | `SyntheticProducer`, which walks the definitions | — |
 | Power BI model | DuckDB queries in `ReportModelStandInTest` | — |
@@ -67,9 +103,9 @@ lake/
 | `DefinitionLintTest` | The definition and catalogue rules |
 | `ReportModelStandInTest` | End to end with DuckDB: counts against the producer's ground truth |
 
-## ADLS Gen2 account for the next step
+## ADLS Gen2 account
 
-Not wired in yet. Recorded here so the ADLS `LakeStore` implementation can target it.
+Used by `AdlsLakeStore` in end-to-end mode (`lake.type=adls`).
 
 | Setting | Value |
 | :--- | :--- |
@@ -82,7 +118,7 @@ Not wired in yet. Recorded here so the ADLS `LakeStore` implementation can targe
 | Hierarchical namespace | Enabled (true ADLS Gen2, atomic rename available) |
 | Shared key access | **Disabled**: no account keys or key-based SAS; use Entra ID |
 | Network | Public access enabled, default action Allow, no private endpoints |
-| Container (filesystem) | Not yet chosen |
+| Container (filesystem) | `poc`; the end-to-end run writes under `e2e/` |
 
 What this implies:
 

@@ -1,0 +1,58 @@
+table OutcomeValue
+	lineageTag: bd31f8e0-1c18-4647-bf12-b09e58cdcb5c
+
+	column outcomeKey
+		dataType: string
+		lineageTag: 13ac8338-ae23-4e6f-bb27-2552a0470def
+		summarizeBy: none
+		sourceColumn: outcomeKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column workflowType
+		dataType: string
+		lineageTag: a121486f-8c55-4397-a771-94e35cd7269b
+		summarizeBy: none
+		sourceColumn: workflowType
+
+		annotation SummarizationSetBy = Automatic
+
+	column definitionVersion
+		dataType: int64
+		formatString: 0
+		lineageTag: 07e19feb-8f0e-4a6e-80d5-024ee91b86e4
+		summarizeBy: none
+		sourceColumn: definitionVersion
+
+		annotation SummarizationSetBy = Automatic
+
+	column outcome
+		dataType: string
+		lineageTag: cdf56965-553f-4f53-a1e6-398e9450c981
+		summarizeBy: none
+		sourceColumn: outcome
+
+		annotation SummarizationSetBy = Automatic
+
+	column category
+		dataType: string
+		lineageTag: 921d8865-d7f3-4aa6-915e-d5da8b803895
+		summarizeBy: none
+		sourceColumn: category
+
+		annotation SummarizationSetBy = Automatic
+
+	partition OutcomeValue = m
+		mode: import
+		source =
+				let
+				    Source = AzureStorage.DataLake("https://parquet.dfs.core.windows.net/poc/e2e/reference/"),
+				    File = Table.SelectRows(Source, each [Name] = "outcome_value.parquet"){0}[Content],
+				    Result = Parquet.Document(File)
+				in
+				    Result
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

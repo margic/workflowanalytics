@@ -1,0 +1,246 @@
+table Transitions
+	lineageTag: e498c8ee-6fb3-424c-ac11-9190dfefed48
+
+	column controlRecordId
+		dataType: string
+		lineageTag: 28ac60f0-da7e-4780-9fbe-e91e7eaf1c6c
+		summarizeBy: none
+		sourceColumn: controlRecordId
+
+		annotation SummarizationSetBy = Automatic
+
+	column workflowType
+		dataType: string
+		lineageTag: 294913eb-e45c-4ed0-bae7-7e6e32543b14
+		summarizeBy: none
+		sourceColumn: workflowType
+
+		annotation SummarizationSetBy = Automatic
+
+	column definitionVersion
+		dataType: int64
+		formatString: 0
+		lineageTag: 5bcb7d7c-23a7-4ca8-b474-36e2363b262e
+		summarizeBy: sum
+		sourceColumn: definitionVersion
+
+		annotation SummarizationSetBy = Automatic
+
+	column eventType
+		dataType: string
+		lineageTag: 1e66bd02-6907-4f34-92b8-a24017c10a1e
+		summarizeBy: none
+		sourceColumn: eventType
+
+		annotation SummarizationSetBy = Automatic
+
+	column fromState
+		dataType: string
+		lineageTag: 2415e07b-9b54-4d3b-8dc3-13687d4dc819
+		summarizeBy: none
+		sourceColumn: fromState
+
+		annotation SummarizationSetBy = Automatic
+
+	column toState
+		dataType: string
+		lineageTag: 9b138a70-eec3-48c6-ae64-acdb483f61f2
+		summarizeBy: none
+		sourceColumn: toState
+
+		annotation SummarizationSetBy = Automatic
+
+	column fromStateKey
+		dataType: string
+		lineageTag: 28741a17-055c-4593-aa52-fafd5ba64d9e
+		summarizeBy: none
+		sourceColumn: fromStateKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column toStateKey
+		dataType: string
+		lineageTag: 1c49cc2d-d2e0-4604-aaee-6e8548454369
+		summarizeBy: none
+		sourceColumn: toStateKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column transitionKey
+		dataType: string
+		lineageTag: 883868ef-79a7-4888-b80b-9b223db9e9dc
+		summarizeBy: none
+		sourceColumn: transitionKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column eventTimestamp
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 58651591-c5cc-43aa-8608-9414e6906d41
+		summarizeBy: none
+		sourceColumn: eventTimestamp
+
+		variation Variation
+			isDefault
+			relationship: 2e110254-28ff-46f9-a086-06ff2f1370c0
+			defaultHierarchy: LocalDateTable_c17cd20f-2bd0-480d-8c11-ab49b77b6315.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+	column timeInFromStateMs
+		dataType: int64
+		formatString: 0
+		lineageTag: eed3224e-ba13-44cf-8b9d-8a8da74e1960
+		summarizeBy: sum
+		sourceColumn: timeInFromStateMs
+
+		annotation SummarizationSetBy = Automatic
+
+	column outcome
+		dataType: string
+		lineageTag: d8f86250-42c7-4536-9d00-b23a6c034c8c
+		summarizeBy: none
+		sourceColumn: outcome
+
+		annotation SummarizationSetBy = Automatic
+
+	column qualityFlag
+		dataType: string
+		lineageTag: 30c271af-4731-42b6-b248-cea01cbc03d6
+		summarizeBy: none
+		sourceColumn: qualityFlag
+
+		annotation SummarizationSetBy = Automatic
+
+	column customerNumber
+		dataType: string
+		lineageTag: d697096e-18a3-4d56-aace-4017732ec058
+		summarizeBy: none
+		sourceColumn: customerNumber
+
+		annotation SummarizationSetBy = Automatic
+
+	column channel
+		dataType: string
+		lineageTag: 726d1cde-db43-434c-8dc7-8789a75b4da2
+		summarizeBy: none
+		sourceColumn: channel
+
+		annotation SummarizationSetBy = Automatic
+
+	column product
+		dataType: string
+		lineageTag: d9d64972-dddc-4587-bdac-65c3a2583249
+		summarizeBy: none
+		sourceColumn: product
+
+		annotation SummarizationSetBy = Automatic
+
+	column loanPurpose
+		dataType: string
+		lineageTag: edf90de5-0656-4310-88d0-55a346bb1915
+		summarizeBy: none
+		sourceColumn: loanPurpose
+
+		annotation SummarizationSetBy = Automatic
+
+	column amount
+		dataType: int64
+		formatString: 0
+		lineageTag: 47867139-86c0-41c5-9581-e409c35585b2
+		summarizeBy: sum
+		sourceColumn: amount
+
+		annotation SummarizationSetBy = Automatic
+
+	column domain
+		dataType: string
+		lineageTag: daccba7c-657c-4a0a-b883-de9673b6cfe2
+		summarizeBy: none
+		sourceColumn: domain
+
+		annotation SummarizationSetBy = Automatic
+
+	column eventDate
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: da4476c4-9541-474f-9b8d-d38bd3894c53
+		summarizeBy: none
+		sourceColumn: eventDate
+
+		variation Variation
+			isDefault
+			relationship: bb37c7ea-2bc4-4d7c-82af-963931e3ec41
+			defaultHierarchy: LocalDateTable_98762ba2-1c6a-4755-a83e-3633181c3b4b.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column kycLevel
+		dataType: string
+		lineageTag: 97d771a3-7538-4150-9812-b8b840461e90
+		summarizeBy: none
+		sourceColumn: kycLevel
+
+		annotation SummarizationSetBy = Automatic
+
+	column branch
+		dataType: string
+		lineageTag: b6e2f7e6-572d-4369-9a78-443a69be44e1
+		summarizeBy: none
+		sourceColumn: branch
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Transitions = m
+		mode: import
+		source =
+				let
+				    Source = AzureStorage.DataLake("https://parquet.dfs.core.windows.net/poc/e2e/reporting/"),
+				    DayFiles = Table.SelectRows(Source, each [Name] = "day.parquet"),
+				    // The connector may return '=' in folder names escaped as %3D
+				    WithPath = Table.AddColumn(DayFiles, "path", each Text.Replace([Folder Path], "%3D", "="), type text),
+				    WithDomain = Table.AddColumn(WithPath, "domain",
+				        each Text.BetweenDelimiters([path], "domain=", "/"), type text),
+				    WithDate = Table.AddColumn(WithDomain, "eventDate",
+				        each Date.FromText(Text.BetweenDelimiters([path], "eventDate=", "/"), [Format = "yyyy-MM-dd", Culture = "en-US"]),
+				        type date),
+				    // Filter on the folder-derived date before any file is opened.
+				    // Note: relative to today, so a fixed sample ages out after 90 days.
+				    Recent = Table.SelectRows(WithDate,
+				        each [eventDate] >= Date.AddDays(Date.From(DateTime.LocalNow()), -90)),
+				    WithRows = Table.AddColumn(Recent, "Rows", each
+				        let
+				            d = [domain],
+				            e = [eventDate],
+				            t = Parquet.Document([Content]),
+				            withDomain = Table.AddColumn(t, "domain", each d, type text),
+				            withDate = Table.AddColumn(withDomain, "eventDate", each e, type date)
+				        in
+				            withDate),
+				    // Combines by column name; a column a domain does not have is filled with null
+				    Combined = Table.Combine(WithRows[Rows]),
+				    NoEventId = Table.RemoveColumns(Combined, {"eventId"}),
+				    // eventTimestamp is Parquet TIMESTAMP(millis, isAdjustedToUTC=true). Normalise to a UTC date/time
+				    // whichever M type the connector returns, so the model never shifts it to the PC's local zone.
+				    UtcTimestamp = Table.TransformColumns(NoEventId, {{"eventTimestamp",
+				        each if _ is datetimezone then DateTimeZone.RemoveZone(DateTimeZone.ToUtc(_)) else _, type datetime}}),
+				    // Re-assert types: columns present in only one domain can lose their type in Table.Combine
+				    Typed = Table.TransformColumnTypes(UtcTimestamp, {
+				        {"controlRecordId", type text}, {"workflowType", type text}, {"definitionVersion", Int64.Type},
+				        {"eventType", type text}, {"fromState", type text}, {"toState", type text},
+				        {"fromStateKey", type text}, {"toStateKey", type text}, {"transitionKey", type text},
+				        {"timeInFromStateMs", Int64.Type}, {"outcome", type text}, {"qualityFlag", type text},
+				        {"customerNumber", type text}, {"channel", type text},
+				        {"product", type text}, {"loanPurpose", type text}, {"amount", Int64.Type},
+				        {"kycLevel", type text}, {"branch", type text},
+				        {"domain", type text}, {"eventDate", type date}})
+				in
+				    Typed
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

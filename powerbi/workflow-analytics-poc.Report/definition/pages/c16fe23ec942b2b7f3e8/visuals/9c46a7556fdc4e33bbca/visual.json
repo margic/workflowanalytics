@@ -1,0 +1,172 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "name": "9c46a7556fdc4e33bbca",
+  "position": {
+    "x": 16,
+    "y": 214,
+    "width": 1248,
+    "height": 490,
+    "z": 5000,
+    "tabOrder": 5000
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Transitions"
+                    }
+                  },
+                  "Property": "controlRecordId"
+                }
+              },
+              "queryRef": "Transitions.controlRecordId",
+              "nativeQueryRef": "controlRecordId"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Transitions"
+                    }
+                  },
+                  "Property": "eventTimestamp"
+                }
+              },
+              "queryRef": "Transitions.eventTimestamp",
+              "nativeQueryRef": "eventTimestamp"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Transitions"
+                    }
+                  },
+                  "Property": "eventType"
+                }
+              },
+              "queryRef": "Transitions.eventType",
+              "nativeQueryRef": "eventType"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Transitions"
+                    }
+                  },
+                  "Property": "fromState"
+                }
+              },
+              "queryRef": "Transitions.fromState",
+              "nativeQueryRef": "fromState"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Transitions"
+                    }
+                  },
+                  "Property": "toState"
+                }
+              },
+              "queryRef": "Transitions.toState",
+              "nativeQueryRef": "toState"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Workflow"
+                    }
+                  },
+                  "Property": "Transition Count"
+                }
+              },
+              "queryRef": "Workflow.Transition Count",
+              "nativeQueryRef": "Transition Count"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Workflow"
+                    }
+                  },
+                  "Property": "Avg Time In State (min)"
+                }
+              },
+              "queryRef": "Workflow.Avg Time In State (min)",
+              "nativeQueryRef": "Avg Time In State (min)"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Workflow"
+                    }
+                  },
+                  "Property": "SLA Breaches"
+                }
+              },
+              "queryRef": "Workflow.SLA Breaches",
+              "nativeQueryRef": "SLA Breaches"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Transitions"
+                    }
+                  },
+                  "Property": "qualityFlag"
+                }
+              },
+              "queryRef": "Transitions.qualityFlag",
+              "nativeQueryRef": "qualityFlag"
+            }
+          ]
+        }
+      }
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Transitions from the lake (compacted Parquet)'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}
