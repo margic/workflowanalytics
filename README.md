@@ -80,7 +80,7 @@ volume grows.
 | [`prototype/workflow-analytics-prototype/`](prototype/workflow-analytics-prototype/) | The pipeline and the publisher: Spring Boot, Apache Camel, Java 21. Has its own README |
 | [`powerbi/`](powerbi/) | The report and semantic model as a Power BI project (`.pbip`, text files) |
 | [`powerbi-embed/`](powerbi-embed/) | The Angular app: embedded report, timeline drawer, pipeline monitor, metrics |
-| [`scripts/`](scripts/) | PowerShell scripts that start the stack and keep the storage token fresh |
+| [`scripts/`](scripts/) | The PowerShell script that starts the stack and keeps the storage token fresh |
 | [`docker-compose.yml`](docker-compose.yml), [`docker/`](docker/) | The local stack: emulators, pipeline and publisher |
 | [`docs/`](docs/) | The [design specification](docs/poc-design-specification.md), screenshots and a short walkthrough page |
 | [`lake/`](lake/) | A small sample lake, as written by the pipeline's one-shot demo |
@@ -144,10 +144,12 @@ Start the stack with `az login` done first:
 ```
 
 The pipeline container has no signed-in user, so the script hands it a short-lived token in `.secrets/token`
-(git-ignored). It lasts about an hour. For a longer run, keep this going in another terminal:
+(git-ignored). A token lasts about an hour, so the script also opens a minimized PowerShell window that renews
+it every 3 minutes. Close that window when you stop the stack. If it is closed while the stack is still up,
+lake writes start failing with `401` within the hour; start it again with:
 
 ```powershell
-.\scripts\refresh-adls-token.ps1
+.\scripts\start-e2e.ps1 -RefreshTokenOnly
 ```
 
 ### 2. Power BI report
@@ -224,8 +226,11 @@ definition produces events without code changes. A new column reaches the Parque
 
 - The pipeline's API has no authentication and accepts requests from any `localhost` origin. Do not expose it
   beyond your machine.
-- Lake access uses a personal sign-in token that expires in about an hour. A real deployment would use a
-  managed identity.
+- Lake access uses a personal sign-in token that expires in about an hour. The pipeline cannot renew it; a
+  PowerShell window on the host does, so lake writes depend on that window staying open, the machine staying
+  awake and your `az login` staying valid. If the token lapses, every lake write fails with `401` until a
+  new one is written. No events are lost: they wait in the event hub and are stored once writes resume, and
+  Cosmos DB is unaffected. A real deployment would use a managed identity, or a service principal.
 - The compaction lock is in-process, so only one pipeline instance may run.
 - Volumes are tiny: a few thousand events. Nothing here has been load-tested or costed.
 - The Metrics page holds every event time in the pipeline's memory to draw its charts, which suits these

@@ -55,7 +55,9 @@ This starts five containers (see `docker-compose.yml`):
 
 With `-Lake adls` (the default) the lake is `AdlsLakeStore`: the account in `adls.endpoint`, filesystem `poc`,
 folder `e2e/`. The container has no signed-in user, so the script writes a short-lived Entra ID token to
-`.secrets/token` (git-ignored) with your `az login`; `scripts/refresh-adls-token.ps1` keeps it fresh on a long run.
+`.secrets/token` (git-ignored) with your `az login`; a minimized window the script opens renews it every 3 minutes.
+If that window is closed, lake writes fail with `401` once the token expires; the events wait in the hub and are
+stored when a new token is written (`.\scripts\start-e2e.ps1 -RefreshTokenOnly`).
 With `-Lake local` the lake is `./lake-e2e`.
 
 The Event Hubs emulator starts only with `ACCEPT_EULA=Y` in a `.env` file beside `docker-compose.yml`.
