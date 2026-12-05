@@ -6,6 +6,7 @@ import com.azure.messaging.eventhubs.EventData;
 import com.azure.messaging.eventhubs.EventProcessorClient;
 import com.azure.messaging.eventhubs.models.EventBatchContext;
 import com.example.workflowanalytics.eventhubs.EventHubsSettings;
+import com.example.workflowanalytics.metrics.PipelineCounters;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
@@ -34,14 +35,16 @@ public class OperationalLogWriter implements ApplicationRunner {
     private final EventHubsSettings settings;
     private final OperationalLog log;
     private final RecentWorkflows recent;
+    private final PipelineCounters counters;
     private final String consumerGroup;
     private EventProcessorClient processor;
 
     public OperationalLogWriter(EventHubsSettings settings, OperationalLog log, RecentWorkflows recent,
-            @Value("${cosmos.consumer-group:operational-log}") String consumerGroup) {
+            PipelineCounters counters, @Value("${cosmos.consumer-group:operational-log}") String consumerGroup) {
         this.settings = settings;
         this.log = log;
         this.recent = recent;
+        this.counters = counters;
         this.consumerGroup = consumerGroup;
     }
 
@@ -62,10 +65,12 @@ public class OperationalLogWriter implements ApplicationRunner {
         }
         for (EventData data : context.getEvents()) {
             try {
-                JsonNode json = JSON.readTree(data.getBodyAsString());
+                String body = data.getBodyAsString();
+                JsonNode json = JSON.readTree(body);
                 if (json instanceof ObjectNode event && event.hasNonNull("id") && event.hasNonNull("controlRecordId")) {
                     log.store(event);
                     recent.record(event);
+                    counters.documentStored(body.getBytes(java.nio.charset.StandardCharsets.UTF_8).length);
                 } else {
                     LOG.warn("Skipped an event without id and controlRecordId at sequence {}", data.getSequenceNumber());
                 }

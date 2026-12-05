@@ -49,6 +49,18 @@ public class LocalLakeStore implements LakeStore {
     }
 
     @Override
+    public List<LakeFile> files(String prefix) {
+        return list(prefix).stream().map(path -> {
+            try {
+                Path file = root.resolve(path);
+                return new LakeFile(path, Files.size(file), Files.getLastModifiedTime(file).toInstant());
+            } catch (IOException e) {
+                throw new UncheckedIOException(e);
+            }
+        }).toList();
+    }
+
+    @Override
     public byte[] read(String path) {
         try {
             return Files.readAllBytes(root.resolve(path));

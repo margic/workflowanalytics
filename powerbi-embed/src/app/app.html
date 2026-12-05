@@ -9,13 +9,21 @@
       <button type="button" [attr.aria-current]="tab() === 'monitor' ? 'page' : null" (click)="tab.set('monitor')">
         Pipeline monitor
       </button>
+      <button type="button" [attr.aria-current]="tab() === 'metrics' ? 'page' : null" (click)="tab.set('metrics')">
+        Metrics
+      </button>
+    </nav>
+  } @else if (standalone) {
+    <nav class="switch" aria-label="View">
+      <a href="/?view=monitor" [attr.aria-current]="standalone === 'monitor' ? 'page' : null">Pipeline monitor</a>
+      <a href="/?view=metrics" [attr.aria-current]="standalone === 'metrics' ? 'page' : null">Metrics</a>
     </nav>
   }
   <span class="account">
     @if (user()) {
       <span class="user">{{ user() }}</span>
       <button type="button" (click)="signOut()">Sign out</button>
-    } @else if (monitor) {
+    } @else if (standalone) {
       <a href="/">Back to start</a>
     } @else if (stub) {
       <a href="/">Leave stub report</a>
@@ -36,6 +44,7 @@
         <button type="button" class="primary" (click)="signIn()">Sign in with Microsoft</button>
         <a href="/?stub=1">Open the stub report, no sign-in</a>
         <a href="/?view=monitor">Monitor the Camel routes</a>
+        <a href="/?view=metrics">See the PoC metrics</a>
       </div>
       <p class="note">
         Sign in with the account that can open the report in Power BI. Microsoft asks which account to use
@@ -70,11 +79,15 @@
   </main>
 } @else if (view() === 'monitor') {
   <app-route-monitor />
+} @else if (view() === 'metrics') {
+  <app-poc-metrics />
 } @else if (view() === 'starting') {
   <main class="landing"><p class="note">{{ status() }}</p></main>
 } @else {
   @if (tab() === 'monitor') {
     <app-route-monitor />
+  } @else if (tab() === 'metrics') {
+    <app-poc-metrics />
   }
   <!-- Hidden, not removed, while the monitor shows: the embedded report keeps its state and does not reload. -->
   <section class="toolbar" [hidden]="tab() !== 'report'">
