@@ -417,7 +417,7 @@ Not covered: scheduled refresh, licensing, more than one app instance, and Azure
 | Model | Both business questions return the counts the producer generated. |
 | Schema | Add a catalogue column mid-run; old and new files combine. |
 
-Status: the automated tests cover a storage failure mid-batch with replay, duplicates, late events, older files with missing columns, two definition versions, and the counts against the producer's ground truth through DuckDB. `SyntheticProducerTest` (new, not yet committed) covers the duration limit the simulation relies on. Killing an instance, a forced rebalance across two instances and a concurrent reader have **not** been run. A full 90 days of files was produced by the simulation run (section 10.6), with the lake's row count equal to the events generated; that was a manual run, not an automated test.
+Status: the automated tests cover a storage failure mid-batch with replay, duplicates, late events, older files with missing columns, two definition versions, and the counts against the producer's ground truth through DuckDB. `SyntheticProducerTest` covers the duration limit the simulation relies on. Killing an instance, a forced rebalance across two instances and a concurrent reader have **not** been run. A full 90 days of files was produced by the simulation run (section 10.6), with the lake's row count equal to the events generated; that was a manual run, not an automated test.
 
 ### 10.5 Running the end-to-end prototype
 
