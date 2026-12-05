@@ -34,13 +34,52 @@ Angular app ──► embedded Power BI report
 Only the variables a workflow definition declares for analytics reach the lake and Power BI. The full payload
 stays in Cosmos DB.
 
+## The Angular app and what it is for
+
+A Power BI report on its own answers "how many" and "where do workflows wait". It cannot show what is happening
+to one workflow right now, because its data is a copy from the last refresh and holds only the columns chosen
+for analytics. The Angular app is the container that joins the two views: it hosts the report, listens for what
+the user selects in it, and fetches the live detail from the operational store. It also gives the person running
+the PoC a place to see that the pipeline is healthy and how much data it has produced.
+
+| View | Address | Purpose |
+| :--- | :--- | :--- |
+| Report | `http://localhost:4200` after sign-in | The embedded Power BI report, with the app's own page buttons and a workflow-type filter. Selecting a workflow row opens the timeline drawer: current state, outcome, variables and each transition with its time in state and service-level result, read live from Cosmos DB. "Show in report" filters the report to that workflow |
+| Stub report | `/?stub=1` | The same drawer and events without Power BI or sign-in, for running the PoC with no tenant |
+| Pipeline monitor | `/?view=monitor`, or a tab beside the report | The state of the three Camel routes: runs completed and failed, timings, last activity, and the ingestion checkpoint per partition. Updates every 5 seconds |
+| Metrics | `/?view=metrics`, or a tab beside the report | The size and rate of the PoC, described below. Updates when opened and on **Refresh** |
+
+### Metrics
+
+![The Metrics page](docs/screenshots/metrics.png)
+
+The Metrics page answers "how big is this getting, and how fast?". Its totals are read from the event hub, the
+lake and Cosmos DB themselves, so they do not reset when the pipeline restarts.
+
+| Metric | What it tells you |
+| :--- | :--- |
+| Events in the hub | Everything published, duplicates included |
+| Events in the lake | Rows in the reporting day files, after duplicates are removed |
+| Workflows | Distinct control records in the lake |
+| Lake size | Bytes and file count, also broken down by area (`landing/`, `reporting/`, `reference/`) and by domain, with bytes per event |
+| Cosmos DB documents | One per event, with an estimate of the JSON volume |
+| Events in the last hour | The current rate, also shown per minute |
+| Events per hour and per day | Two charts, by each event's own time |
+| If the last hour's rate holds | Events and reporting-file size per day, per 30 days and per year |
+| Pipeline since it started | Events ingested, how far the pipeline is behind the hub, and memory in use |
+
+As an example, about two hours after a fresh start with the default publisher settings the page showed roughly
+3,160 events in the hub, 1,320 workflows, a lake of about 350 KB and close to 800 events an hour. The projected
+sizes are an upper estimate: small day files carry a fixed overhead per file, so bytes per event fall as
+volume grows.
+
 ## What is in the repository
 
 | Folder | Contents |
 | :--- | :--- |
 | [`prototype/workflow-analytics-prototype/`](prototype/workflow-analytics-prototype/) | The pipeline and the publisher: Spring Boot, Apache Camel, Java 21. Has its own README |
 | [`powerbi/`](powerbi/) | The report and semantic model as a Power BI project (`.pbip`, text files) |
-| [`powerbi-embed/`](powerbi-embed/) | The Angular app: embedded report, timeline drawer, pipeline monitor |
+| [`powerbi-embed/`](powerbi-embed/) | The Angular app: embedded report, timeline drawer, pipeline monitor, metrics |
 | [`scripts/`](scripts/) | PowerShell scripts that start the stack and keep the storage token fresh |
 | [`docker-compose.yml`](docker-compose.yml), [`docker/`](docker/) | The local stack: emulators, pipeline and publisher |
 | [`docs/`](docs/) | The [design specification](docs/poc-design-specification.md), screenshots and a short walkthrough page |
@@ -68,7 +107,8 @@ This path needs only Docker Desktop and Node.js. Nothing leaves your machine, an
    ```
 
 4. Open `http://localhost:4200/?stub=1`. A stub report lists the workflows on the stream; select one to open
-   its live timeline. `http://localhost:4200/?view=monitor` shows the Camel routes.
+   its live timeline. `http://localhost:4200/?view=monitor` shows the Camel routes and
+   `http://localhost:4200/?view=metrics` shows the size and rate of the data.
 
 The Parquet files appear under `./lake-e2e`.
 
@@ -188,6 +228,8 @@ definition produces events without code changes. A new column reaches the Parque
   managed identity.
 - The compaction lock is in-process, so only one pipeline instance may run.
 - Volumes are tiny: a few thousand events. Nothing here has been load-tested or costed.
+- The Metrics page holds every event time in the pipeline's memory to draw its charts, which suits these
+  volumes only.
 
 Section 11 of the design specification lists the open items.
 
@@ -201,7 +243,7 @@ Section 11 of the design specification lists the open items.
 
 ## Licence
 
-The code and documentation are released under the [MIT License](LICENSE). You may use, copy, change and
+Copyright (c) 2026 Margic LLC. The code and documentation are released under the [MIT License](LICENSE). You may use, copy, change and
 share them, including for teaching and commercial work, provided the copyright notice stays with them. They
 come with no warranty.
 
