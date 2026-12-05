@@ -1,0 +1,13 @@
+# Angular / Node build output and dependencies
+node_modules/
+dist/
+.angular/
+coverage/
+
+# Power BI Desktop backups and local caches
+*.pbix.bak
+.pbi/
+
+# OS / editor noise
+.DS_Store
+Thumbs.db

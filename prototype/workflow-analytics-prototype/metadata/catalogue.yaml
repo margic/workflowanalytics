@@ -1,0 +1,15 @@
+# Shared column catalogue.
+# core:    columns present in every domain's files, with the same name, type and meaning.
+# domains: columns present only in that domain's files.
+core:
+  - { column: customerNumber, type: string, required: true }
+  - { column: channel,        type: string }
+
+domains:
+  lending:
+    - { column: product,     type: string }
+    - { column: loanPurpose, type: string }
+    - { column: amount,      type: long }
+  onboarding:
+    - { column: kycLevel, type: string }
+    - { column: branch,   type: string }

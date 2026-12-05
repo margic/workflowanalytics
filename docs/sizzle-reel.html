@@ -1,0 +1,797 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Workflow Transitions to Power BI — Sizzle Reel v3</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap');
+  :root{
+    --bg:#0b1120; --panel:#0f172a; --panel2:#020617; --line:#1e293b; --line2:#334155;
+    --text:#f8fafc; --soft:#cbd5e1; --muted:#94a3b8; --dim:#64748b;
+    --sky:#38bdf8; --teal:#2dd4bf; --amber:#fbbf24; --orange:#fb923c; --green:#34d399; --rose:#fb7185; --purple:#c084fc;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%;width:100%;overflow:hidden;background:var(--bg);color:var(--text);
+    font-family:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;user-select:none}
+  .mono{font-family:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+  button{font-family:inherit;color:inherit;cursor:pointer;border:none;background:none}
+
+  /* Fixed 1280x720 stage, scaled to fit any screen */
+  #stage{position:absolute;left:50%;top:50%;width:1280px;height:720px;margin:-360px 0 0 -640px;transform-origin:center center;overflow:hidden;
+    background:radial-gradient(520px 380px at 0% 0%,rgba(37,99,235,.20),transparent 70%),radial-gradient(600px 420px at 100% 100%,rgba(245,158,11,.13),transparent 70%),var(--bg)}
+  .top{position:absolute;top:0;left:0;right:0;height:48px;display:flex;align-items:center;justify-content:space-between;padding:0 28px;border-bottom:1px solid var(--line);background:rgba(2,6,23,.6);z-index:5}
+  .brand{display:flex;align-items:center;gap:10px;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--soft)}
+  .dot{width:10px;height:10px;border-radius:50%;background:var(--sky);animation:pulse 2s infinite}
+  @keyframes pulse{50%{opacity:.35}}
+  .chip{font-size:11px;padding:2px 8px;border-radius:4px;background:var(--line);color:var(--sky);text-transform:none;letter-spacing:0;font-weight:400}
+  .topright{display:flex;align-items:center;gap:14px;font-size:11px;color:var(--muted)}
+  #btnAutoplay{font-size:11px;font-weight:600;padding:5px 12px;border-radius:99px;border:1px solid rgba(56,189,248,.4);background:rgba(56,189,248,.1);color:#7dd3fc;display:flex;align-items:center;gap:7px}
+  #autoplayDot{width:7px;height:7px;border-radius:50%;background:var(--muted)}
+  #autoplayDot.on{background:var(--green);animation:pulse 1s infinite}
+  .bottom{position:absolute;bottom:0;left:0;right:0;height:50px;border-top:1px solid var(--line);background:rgba(2,6,23,.8);z-index:5}
+  .bar{height:3px;background:var(--line)} #autoplayBar{height:100%;width:0;background:linear-gradient(90deg,var(--sky),var(--amber))}
+  .nav{display:flex;align-items:center;justify-content:space-between;padding:0 28px;height:47px}
+  #dots{display:flex;gap:6px;align-items:center}
+  #dots button{height:7px;width:7px;border-radius:99px;background:#475569;transition:all .3s}
+  #dots button.on{width:28px;background:var(--sky)}
+  .navbtn{padding:6px 14px;border-radius:7px;font-size:11px;font-weight:700;background:var(--line);color:var(--soft)}
+  .navbtn.next{background:var(--sky);color:#020617;margin-left:8px}
+
+  .slide{position:absolute;left:0;right:0;top:48px;bottom:50px;padding:20px 48px;display:flex;flex-direction:column;justify-content:center;
+    opacity:0;transform:translateY(14px) scale(.985);pointer-events:none;transition:opacity .5s cubic-bezier(.16,1,.3,1),transform .5s cubic-bezier(.16,1,.3,1)}
+  .slide.active{opacity:1;transform:none;pointer-events:auto}
+
+  .eyebrow{font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase}
+  h1{font-size:46px;line-height:1.1;font-weight:800;letter-spacing:-.02em;margin:18px 0 16px}
+  h2{font-size:26px;font-weight:700;margin-top:3px;letter-spacing:-.01em}
+  .sub{font-size:13px;color:var(--muted);margin-top:4px;line-height:1.5}
+  .head{margin-bottom:14px}
+  .grad{background:linear-gradient(90deg,var(--sky),#67e8f9,var(--amber));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .card{background:rgba(15,23,42,.85);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+  .card h3{font-size:13px;font-weight:700;margin-bottom:6px}
+  .card p,.card li{font-size:12px;line-height:1.5;color:var(--soft)}
+  .card ul{list-style:none} .card li{padding-left:13px;position:relative;margin-top:5px}
+  .card li::before{content:"";position:absolute;left:0;top:7px;width:5px;height:5px;border-radius:50%;background:currentColor;opacity:.55}
+  .g{display:grid;gap:14px} .g2{grid-template-columns:1fr 1fr} .g3{grid-template-columns:repeat(3,1fr)} .g4{grid-template-columns:repeat(4,1fr)}
+  .stack{display:flex;flex-direction:column;gap:10px}
+  .sky{color:var(--sky)} .teal{color:var(--teal)} .amber{color:var(--amber)} .orange{color:var(--orange)} .green{color:var(--green)} .rose{color:var(--rose)} .purple{color:var(--purple)} .muted{color:var(--muted)} .dim{color:var(--dim)}
+  b{font-weight:700;color:var(--text)}
+  .tag{display:inline-block;font-size:10px;font-weight:700;padding:2px 7px;border-radius:4px;letter-spacing:.04em}
+  .tag.prop{background:rgba(192,132,252,.15);color:var(--purple);border:1px solid rgba(192,132,252,.35)}
+  .pill{display:inline-flex;align-items:center;gap:8px;font-size:11px;font-weight:700;padding:4px 12px;border-radius:99px;background:rgba(251,191,36,.1);border:1px solid rgba(251,191,36,.3);color:#fcd34d;letter-spacing:.05em}
+
+  .code{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:10.5px;line-height:1.6;color:var(--soft);overflow:hidden}
+  .code .ttl{display:flex;justify-content:space-between;border-bottom:1px solid var(--line);padding-bottom:6px;margin-bottom:8px;font-size:11px}
+  .code pre{font-family:inherit;white-space:pre}
+  .k{color:var(--sky)} .s{color:#6ee7b7} .m{color:#fcd34d} .c{color:var(--dim)} .n{color:var(--purple)}
+
+  .stat{font-size:28px;font-weight:800;line-height:1.1;margin-bottom:4px}
+  .stat small{font-size:14px;font-weight:400;color:var(--muted)}
+  .lbl{font-size:12.5px;font-weight:600;color:var(--text)}
+  .note{font-size:11.5px;color:var(--muted);margin-top:4px;line-height:1.45}
+
+  .routehead{display:flex;align-items:center;gap:14px;margin-bottom:12px}
+  .num{width:46px;height:46px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:800;flex:none}
+  .io{display:flex;align-items:center;gap:8px;font-size:11px;margin-bottom:12px;flex-wrap:wrap}
+  .io span{padding:4px 9px;border-radius:6px;background:var(--panel);border:1px solid var(--line)}
+  .io i{font-style:normal;color:var(--dim)}
+  .routegrid{display:grid;grid-template-columns:1.12fr 1fr;gap:16px;align-items:start}
+
+  table.t{width:100%;border-collapse:collapse;font-size:11px}
+  table.t td,table.t th{padding:4px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+  table.t th{font-size:10px;color:var(--dim);text-transform:uppercase;letter-spacing:.08em;font-weight:700}
+  table.t td:first-child{white-space:nowrap}
+
+  .flow{stroke-dasharray:8 8;animation:dash 1s linear infinite}
+  .flowslow{stroke-dasharray:6 10;animation:dash 1.8s linear infinite}
+  @keyframes dash{to{stroke-dashoffset:-32}}
+
+  /* demo */
+  .shell{background:var(--panel2);border:1px solid var(--line2);border-radius:12px;overflow:hidden}
+  .shellbar{background:var(--panel);padding:8px 14px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;font-size:11px;align-items:center}
+  .shellgrid{display:grid;grid-template-columns:7fr 5fr;min-height:400px}
+  .pane{padding:16px}
+  .kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0}
+  .kpi{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:8px 10px}
+  .kpi div:first-child{font-size:10px;color:var(--muted)} .kpi div:last-child{font-size:17px;font-weight:700}
+  .row{width:100%;display:grid;grid-template-columns:86px 1fr 128px 92px;gap:8px;align-items:center;text-align:left;padding:9px 11px;border-radius:8px;background:var(--panel);border:1px solid var(--line);font-size:11.5px;margin-top:7px;transition:all .2s}
+  .row:hover,.row.sel{border-color:rgba(251,191,36,.7);background:#172033}
+  .badge{font-size:10px;font-weight:700;padding:2px 6px;border-radius:4px;justify-self:start}
+  .b-ok{background:rgba(52,211,153,.18);color:#6ee7b7} .b-bad{background:rgba(251,113,133,.18);color:#fda4af} .b-run{background:rgba(56,189,248,.18);color:#7dd3fc}
+  .tl{list-style:none;margin-top:10px;border-left:2px solid var(--line2);margin-left:6px}
+  .tl li{position:relative;padding:0 0 11px 16px;font-size:11px;line-height:1.45}
+  .tl li::before{content:"";position:absolute;left:-6px;top:3px;width:10px;height:10px;border-radius:50%;background:var(--teal);border:2px solid var(--panel2)}
+  .tl li.end::before{background:var(--amber)}
+</style>
+</head>
+<body>
+<div id="stage">
+
+  <div class="top">
+    <div class="brand"><span class="dot"></span><span>Workflow Analytics PoC</span><span class="chip mono">Event Hubs → Camel → Parquet → Power BI</span></div>
+    <div class="topright">
+      <button id="btnAutoplay" onclick="toggleAutoplay()"><span id="autoplayDot"></span><span id="autoplayLabel">Auto-Play Reel</span></button>
+      <span id="slideCounter" class="mono">01 / 11</span>
+    </div>
+  </div>
+
+  <!-- 1 HERO -->
+  <section class="slide active">
+    <div style="max-width:1000px">
+      <span class="pill">STATE-MACHINE WORKFLOWS → POWER BI · PROOF OF CONCEPT</span>
+      <h1>Every workflow transition, <span class="grad">queryable in Power BI</span> — built from three Camel routes.</h1>
+      <p style="font-size:17px;line-height:1.55;color:var(--soft);max-width:880px;margin-bottom:26px">
+        Control record events flow from Event Hubs into lean Parquet on ADLS Gen2. Our workflow definitions supply the meaning: states, outcomes and the attributes worth slicing by. Cosmos DB stays the operational log and is never scanned for reporting.
+      </p>
+    </div>
+    <div class="g g4">
+      <div class="card"><div class="stat sky">1,000<small>/day</small></div><div class="lbl">Workflows, 90-day window</div><div class="note">Roughly 1–3M transition rows. Small for an Import-mode model.</div></div>
+      <div class="card"><div class="stat teal">16</div><div class="lbl">Event Hubs partitions</div><div class="note">Keyed by <span class="mono">controlRecordId</span>, so each workflow's events stay in order.</div></div>
+      <div class="card"><div class="stat orange">3</div><div class="lbl">Camel routes</div><div class="note">Ingestion, Compaction, Reference. All Spring Boot, no new platform.</div></div>
+      <div class="card"><div class="stat amber">2</div><div class="lbl">Questions to answer first</div><div class="note">How many type-x workflows in the last n days? How many with attribute x ended in outcome y?</div></div>
+    </div>
+  </section>
+
+  <!-- 2 ARCHITECTURE -->
+  <section class="slide">
+    <div class="head">
+      <span class="eyebrow sky">Architecture</span>
+      <h2>One stream, two consumers, three routes</h2>
+      <p class="sub">A dedicated <span class="mono">analytics</span> consumer group feeds the pipeline. Workflow definitions feed both the extractor and the reference tables.</p>
+    </div>
+    <div class="card" style="padding:10px 14px">
+      <svg viewBox="0 0 1180 462" style="width:100%;height:auto;display:block">
+        <defs>
+          <marker id="aSky" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 1L10 5L0 9z" fill="#38bdf8"/></marker>
+          <marker id="aTeal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 1L10 5L0 9z" fill="#2dd4bf"/></marker>
+          <marker id="aAmber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 1L10 5L0 9z" fill="#fbbf24"/></marker>
+          <marker id="aGreen" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 1L10 5L0 9z" fill="#34d399"/></marker>
+          <marker id="aPurple" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 1L10 5L0 9z" fill="#c084fc"/></marker>
+        </defs>
+
+        <rect x="225" y="8" width="947" height="112" rx="12" fill="rgba(45,212,191,.05)" stroke="rgba(45,212,191,.22)" stroke-dasharray="4 4"/>
+        <text x="242" y="28" fill="#2dd4bf" font-size="10.5" font-weight="700" letter-spacing="1">OPERATIONAL LOG — EXISTING, UNCHANGED</text>
+        <rect x="225" y="132" width="947" height="322" rx="12" fill="rgba(56,189,248,.05)" stroke="rgba(56,189,248,.25)" stroke-dasharray="4 4"/>
+        <text x="242" y="152" fill="#38bdf8" font-size="10.5" font-weight="700" letter-spacing="1">ANALYTICS PIPELINE — NEW</text>
+
+        <!-- Event Hubs -->
+        <rect x="18" y="150" width="172" height="110" rx="12" fill="#0f172a" stroke="#38bdf8" stroke-width="2"/>
+        <text x="104" y="184" text-anchor="middle" fill="#38bdf8" font-size="13.5" font-weight="700">Azure Event Hubs</text>
+        <text x="104" y="205" text-anchor="middle" fill="#cbd5e1" font-size="11">Control record events</text>
+        <text x="104" y="223" text-anchor="middle" fill="#cbd5e1" font-size="11">16 partitions</text>
+        <text x="104" y="241" text-anchor="middle" fill="#64748b" font-size="10">key: controlRecordId</text>
+
+        <!-- Metadata server -->
+        <rect x="18" y="362" width="172" height="78" rx="12" fill="#0f172a" stroke="#c084fc" stroke-width="2"/>
+        <text x="104" y="391" text-anchor="middle" fill="#c084fc" font-size="12.5" font-weight="700">Metadata resource server</text>
+        <text x="104" y="410" text-anchor="middle" fill="#cbd5e1" font-size="11">Workflow YAML definitions</text>
+        <text x="104" y="426" text-anchor="middle" fill="#64748b" font-size="10">states · outcomes · attributes</text>
+
+        <!-- Cosmos -->
+        <path d="M190 180 C222 180,222 72,254 72" fill="none" stroke="#2dd4bf" stroke-width="2.5" class="flow" marker-end="url(#aTeal)"/>
+        <rect x="260" y="36" width="220" height="72" rx="10" fill="#0f172a" stroke="#2dd4bf" stroke-width="1.5"/>
+        <text x="370" y="62" text-anchor="middle" fill="#2dd4bf" font-size="13" font-weight="700">Azure Cosmos DB</text>
+        <text x="370" y="80" text-anchor="middle" fill="#cbd5e1" font-size="10.5">One document per event, full payload</text>
+        <text x="370" y="96" text-anchor="middle" fill="#64748b" font-size="10">partition key: controlRecordId</text>
+        <path d="M480 72 L1082 72 Q1090 72 1090 80 L1090 144" fill="none" stroke="#2dd4bf" stroke-width="2" class="flowslow" marker-end="url(#aTeal)"/>
+        <text x="770" y="62" text-anchor="middle" fill="#2dd4bf" font-size="10.5" font-weight="600">Single-partition query by controlRecordId, through the backend API</text>
+
+        <!-- Route 1 -->
+        <path d="M190 215 L244 215" fill="none" stroke="#38bdf8" stroke-width="2.5" class="flow" marker-end="url(#aSky)"/>
+        <rect x="250" y="170" width="196" height="92" rx="10" fill="#0f172a" stroke="#fb923c" stroke-width="2"/>
+        <text x="348" y="194" text-anchor="middle" fill="#fb923c" font-size="13" font-weight="700">① Ingestion route</text>
+        <text x="348" y="213" text-anchor="middle" fill="#cbd5e1" font-size="10.5">Extract declared variables</text>
+        <text x="348" y="229" text-anchor="middle" fill="#cbd5e1" font-size="10.5">Batch per partition</text>
+        <text x="348" y="245" text-anchor="middle" fill="#cbd5e1" font-size="10.5">Checkpoint after upload</text>
+        <path d="M150 362 C150 310,250 320,268 268" fill="none" stroke="#c084fc" stroke-width="1.5" stroke-dasharray="3 5" marker-end="url(#aPurple)"/>
+        <text x="130" y="312" text-anchor="middle" fill="#c084fc" font-size="10">what to extract</text>
+
+        <!-- Route 2 -->
+        <rect x="250" y="280" width="196" height="68" rx="10" fill="#0f172a" stroke="#fb923c" stroke-width="2"/>
+        <text x="348" y="304" text-anchor="middle" fill="#fb923c" font-size="13" font-weight="700">② Compaction route</text>
+        <text x="348" y="322" text-anchor="middle" fill="#cbd5e1" font-size="10.5">Dedupe · one file per day</text>
+        <text x="348" y="337" text-anchor="middle" fill="#cbd5e1" font-size="10.5">Atomic publish</text>
+
+        <!-- Route 3 -->
+        <path d="M190 402 L244 402" fill="none" stroke="#c084fc" stroke-width="2.5" class="flow" marker-end="url(#aPurple)"/>
+        <rect x="250" y="368" width="196" height="68" rx="10" fill="#0f172a" stroke="#fb923c" stroke-width="2"/>
+        <text x="348" y="392" text-anchor="middle" fill="#fb923c" font-size="13" font-weight="700">③ Reference route</text>
+        <text x="348" y="410" text-anchor="middle" fill="#cbd5e1" font-size="10.5">Definitions → dimension tables</text>
+        <text x="348" y="425" text-anchor="middle" fill="#cbd5e1" font-size="10.5">Every version kept</text>
+
+        <!-- ADLS -->
+        <rect x="486" y="160" width="300" height="284" rx="12" fill="#0b1324" stroke="#38bdf8" stroke-width="1.5"/>
+        <text x="636" y="181" text-anchor="middle" fill="#38bdf8" font-size="13" font-weight="700">ADLS Gen2</text>
+        <g font-size="10.5">
+          <rect x="504" y="192" width="264" height="58" rx="8" fill="#0f172a" stroke="#334155"/>
+          <text x="518" y="214" fill="#fcd34d" font-weight="700" font-size="12">landing/</text>
+          <text x="518" y="232" fill="#94a3b8">Small files, one per partition per interval</text>
+          <rect x="504" y="278" width="264" height="58" rx="8" fill="#0f172a" stroke="#34d399"/>
+          <text x="518" y="300" fill="#6ee7b7" font-weight="700" font-size="11">reporting/domain=…/eventDate=…/</text>
+          <text x="518" y="318" fill="#94a3b8">day.parquet, one per domain per day</text>
+          <rect x="504" y="366" width="264" height="58" rx="8" fill="#0f172a" stroke="#c084fc"/>
+          <text x="518" y="388" fill="#d8b4fe" font-weight="700" font-size="12">reference/</text>
+          <text x="518" y="406" fill="#94a3b8">States, transitions, outcome values</text>
+        </g>
+        <path d="M446 215 L498 215" fill="none" stroke="#38bdf8" stroke-width="2.5" class="flow" marker-end="url(#aSky)"/>
+        <path d="M504 240 C474 240,478 296,452 296" fill="none" stroke="#fbbf24" stroke-width="2" class="flowslow" marker-end="url(#aAmber)"/>
+        <path d="M446 328 C474 328,474 312,498 312" fill="none" stroke="#34d399" stroke-width="2.5" class="flow"/>
+        <path d="M490 312 L498 312" stroke="#34d399" stroke-width="2.5" marker-end="url(#aGreen)"/>
+        <path d="M446 402 L498 402" fill="none" stroke="#c084fc" stroke-width="2.5" class="flow" marker-end="url(#aPurple)"/>
+
+        <!-- Power BI -->
+        <rect x="834" y="270" width="150" height="130" rx="12" fill="#0f172a" stroke="#fbbf24" stroke-width="2"/>
+        <text x="909" y="300" text-anchor="middle" fill="#fbbf24" font-size="13" font-weight="700">Power BI model</text>
+        <text x="909" y="322" text-anchor="middle" fill="#cbd5e1" font-size="10.5">Import mode</text>
+        <text x="909" y="340" text-anchor="middle" fill="#cbd5e1" font-size="10.5">Transitions (facts)</text>
+        <text x="909" y="356" text-anchor="middle" fill="#cbd5e1" font-size="10.5">Workflows (derived)</text>
+        <text x="909" y="372" text-anchor="middle" fill="#cbd5e1" font-size="10.5">Reference (dimensions)</text>
+        <path d="M768 307 C800 307,800 318,828 318" fill="none" stroke="#fbbf24" stroke-width="2.5" class="flow" marker-end="url(#aAmber)"/>
+        <path d="M768 395 C800 395,800 372,828 372" fill="none" stroke="#fbbf24" stroke-width="2.5" class="flow" marker-end="url(#aAmber)"/>
+
+        <!-- Angular -->
+        <rect x="1012" y="150" width="150" height="292" rx="12" fill="#0f172a" stroke="#fbbf24" stroke-width="2"/>
+        <text x="1087" y="178" text-anchor="middle" fill="#fbbf24" font-size="13" font-weight="700">Angular UI</text>
+        <rect x="1024" y="192" width="126" height="112" rx="6" fill="rgba(251,191,36,.12)" stroke="#fbbf24"/>
+        <text x="1087" y="238" text-anchor="middle" fill="#fde68a" font-size="11.5" font-weight="700">Embedded report</text>
+        <text x="1087" y="256" text-anchor="middle" fill="#cbd5e1" font-size="10">90-day trends</text>
+        <rect x="1024" y="330" width="126" height="98" rx="6" fill="rgba(45,212,191,.12)" stroke="#2dd4bf"/>
+        <text x="1087" y="368" text-anchor="middle" fill="#99f6e4" font-size="11.5" font-weight="700">Timeline drawer</text>
+        <text x="1087" y="386" text-anchor="middle" fill="#cbd5e1" font-size="10">One workflow, live</text>
+        <text x="1087" y="321" text-anchor="middle" fill="#94a3b8" font-size="9.5">dataSelected ↓</text>
+        <path d="M984 320 C1000 320,996 250,1018 250" fill="none" stroke="#fbbf24" stroke-width="2.5" class="flow" marker-end="url(#aAmber)"/>
+      </svg>
+    </div>
+  </section>
+
+  <!-- 3 DATA CONTRACT -->
+  <section class="slide">
+    <div class="head">
+      <span class="eyebrow teal">Data contract</span>
+      <h2>A workflow is a state machine. Each transition is one event.</h2>
+      <p class="sub">All events for one workflow share a <span class="mono">controlRecordId</span>; each has its own unique id. That pair is the key in Event Hubs, Cosmos and Parquet.</p>
+    </div>
+    <div class="g" style="grid-template-columns:1fr 1.15fr;align-items:start">
+      <div class="stack">
+        <div class="code mono">
+          <div class="ttl"><span class="teal">Control record event</span><span class="dim">illustrative</span></div>
+<pre>{
+  <span class="k">"id"</span>: <span class="s">"evt-7f3a91"</span>,              <span class="c">// unique per event</span>
+  <span class="k">"controlRecordId"</span>: <span class="s">"CR-90412"</span>,   <span class="c">// the workflow</span>
+  <span class="k">"workflowType"</span>: <span class="s">"loan-origination"</span>,
+  <span class="k">"definitionVersion"</span>: <span class="n">7</span>,
+  <span class="k">"eventType"</span>: <span class="s">"CREDIT_CHECK_FAILED"</span>,
+  <span class="k">"fromState"</span>: <span class="s">"CREDIT_CHECK"</span>,
+  <span class="k">"toState"</span>: <span class="s">"MANUAL_REVIEW"</span>,
+  <span class="k">"enteredFromStateAt"</span>: <span class="s">"2026-12-04T09:12:03Z"</span>,
+  <span class="k">"timestamp"</span>: <span class="s">"2026-12-04T09:12:06Z"</span>,
+  <span class="k">"variables"</span>: { <span class="k">"productCode"</span>: <span class="s">"HELOC"</span>,
+                 <span class="k">"salesChannel"</span>: <span class="s">"BROKER"</span>,
+                 <span class="k">"decisionResult"</span>: <span class="n">null</span> },
+  <span class="k">"payload"</span>: { … }                  <span class="c">// stays in Cosmos</span>
+}</pre>
+        </div>
+        <div class="card" style="border-color:rgba(192,132,252,.35)">
+          <h3 class="purple">Proposed producer changes <span class="tag prop">TO CONFIRM</span></h3>
+          <ul>
+            <li>Carry the definition version, and both from-state and to-state.</li>
+            <li>Stamp when the workflow entered the from-state, so time in state needs no cross-day lookup.</li>
+            <li>Include the current value of every declared analytics variable on every event.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="card" style="padding:12px 14px">
+        <h3 class="amber">Parquet row — one per transition</h3>
+        <table class="t">
+          <tr><th>Column</th><th>Role</th></tr>
+          <tr><td class="mono sky">eventId</td><td>Dedup key and Cosmos document id. Dropped from the Power BI model.</td></tr>
+          <tr><td class="mono sky">controlRecordId</td><td>The workflow. Partition key everywhere, and the drill-through key.</td></tr>
+          <tr><td class="mono sky">workflowType, definitionVersion</td><td>Which state machine, and which version of it.</td></tr>
+          <tr><td class="mono sky">eventType</td><td>The workflow-specific event that caused the transition.</td></tr>
+          <tr><td class="mono sky">fromState, toState</td><td>The transition.</td></tr>
+          <tr><td class="mono sky">fromStateKey, toStateKey, transitionKey</td><td>Type, version and state (or move) combined, for single-column joins to reference tables.</td></tr>
+          <tr><td class="mono sky">eventTimestamp</td><td>UTC time of the transition.</td></tr>
+          <tr><td class="mono sky">timeInFromStateMs</td><td>How long the workflow sat in the state it just left.</td></tr>
+          <tr><td class="mono sky">outcome, qualityFlag</td><td>Declared outcome variable; flag when missing or unlisted.</td></tr>
+          <tr><td class="mono sky">product, channel, …</td><td>Declared attributes, mapped to shared catalogue columns.</td></tr>
+          <tr><td class="mono green">domain, eventDate</td><td>Folder partitions, parsed from the path.</td></tr>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4 ROUTE 1 -->
+  <section class="slide">
+    <div class="routehead">
+      <div class="num" style="background:rgba(251,146,60,.18);color:var(--orange)">1</div>
+      <div><span class="eyebrow orange">Camel route 1 of 3</span><h2>Ingestion: events to lean Parquet</h2></div>
+    </div>
+    <div class="io mono"><span class="sky">Event Hubs · analytics consumer group · 16 partitions</span><i>→</i><span class="amber">landing/eventDate=…/partition=NN/part-*.parquet</span></div>
+    <div class="routegrid">
+      <div class="code mono">
+        <div class="ttl"><span class="orange">TransitionIngestRoute.java</span><span class="dim">sketch</span></div>
+<pre><span class="k">from</span>(<span class="s">"azure-eventhubs:{{eh.ns}}/{{eh.name}}"</span>
+   + <span class="s">"?consumerGroup=analytics"</span>)
+  .<span class="m">unmarshal</span>().json(ControlRecordEvent.<span class="k">class</span>)
+  <span class="c">// definition for this type + version</span>
+  .<span class="m">bean</span>(DefinitionRegistry.<span class="k">class</span>, <span class="s">"resolve"</span>)
+  <span class="c">// declared variables → columns; payload dropped</span>
+  .<span class="m">bean</span>(TransitionExtractor.<span class="k">class</span>, <span class="s">"toRow"</span>)
+  <span class="c">// one batch per partition per day</span>
+  .<span class="m">aggregate</span>(simple(
+      <span class="s">"${header.CamelAzureEventHubsPartitionId}"</span>
+    + <span class="s">"|${body.eventDate}"</span>),
+      <span class="k">new</span> GroupedBodyAggregationStrategy())
+    .completionSize(<span class="n">5000</span>)
+    .completionInterval(<span class="n">900_000</span>)   <span class="c">// every 15 min</span>
+  .<span class="m">marshal</span>().parquetAvro(TransitionRow.<span class="k">class</span>)
+  .<span class="k">to</span>(<span class="s">"azure-storage-datalake:{{adls.acct}}/{{adls.fs}}"</span>)
+  <span class="c">// only now advance this partition's checkpoint</span>
+  .<span class="m">bean</span>(PartitionCheckpointer.<span class="k">class</span>, <span class="s">"commit"</span>);</pre>
+      </div>
+      <div class="stack">
+        <div class="card">
+          <h3 class="sky">What it provides</h3>
+          <ul>
+            <li><b>Lean rows.</b> The payload is dropped; only variables declared in the workflow definition become columns.</li>
+            <li><b>Definition-aware extraction.</b> A missing or unlisted outcome is written as <span class="mono">UNKNOWN</span> with a quality flag, never dropped.</li>
+            <li><b>Files on a schedule.</b> A fixed interval flushes every 15 minutes even in a steady stream.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3 class="green">Delivery guarantee</h3>
+          <ul>
+            <li>Each file holds one partition's events, so a successful upload checkpoints exactly that partition.</li>
+            <li>At-least-once: a crash or rebalance can replay events. Route 2 removes the duplicates.</li>
+          </ul>
+        </div>
+        <div class="card" style="border-color:rgba(251,191,36,.35)">
+          <h3 class="amber">Prototype test</h3>
+          <p>Kill an instance mid-batch. After compaction, the row count must equal the events sent.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5 ROUTE 2 -->
+  <section class="slide">
+    <div class="routehead">
+      <div class="num" style="background:rgba(251,146,60,.18);color:var(--orange)">2</div>
+      <div><span class="eyebrow orange">Camel route 2 of 3</span><h2>Compaction: one clean file per day</h2></div>
+    </div>
+    <div class="io mono"><span class="amber">landing/eventDate=…/ (many small files)</span><i>→</i><span class="green">reporting/domain=…/eventDate=…/day.parquet</span></div>
+    <div class="routegrid">
+      <div class="code mono">
+        <div class="ttl"><span class="orange">DayCompactionRoute.java</span><span class="dim">sketch</span></div>
+<pre><span class="k">from</span>(<span class="s">"quartz:compaction?cron=0+15+*+*+*+?"</span>)   <span class="c">// hourly</span>
+  <span class="c">// one instance only</span>
+  .<span class="m">bean</span>(RunLock.<span class="k">class</span>, <span class="s">"acquire"</span>)
+  <span class="c">// days past the grace period, or with late files</span>
+  .<span class="m">bean</span>(LandingScanner.<span class="k">class</span>, <span class="s">"daysToCompact"</span>)
+  .<span class="m">split</span>(body())
+    <span class="c">// landing files + existing day.parquet, if any</span>
+    .<span class="m">bean</span>(DayCompactor.<span class="k">class</span>, <span class="s">"readDay"</span>)
+    .<span class="m">bean</span>(DayCompactor.<span class="k">class</span>, <span class="s">"dedupeByEventId"</span>)
+    .<span class="m">marshal</span>().parquetAvro(TransitionRow.<span class="k">class</span>)
+    <span class="c">// write beside the target, then swap it in</span>
+    .<span class="k">to</span>(<span class="s">"azure-storage-datalake:…/reporting/_tmp"</span>)
+    .<span class="m">bean</span>(DayPublisher.<span class="k">class</span>, <span class="s">"renameToDayParquet"</span>)
+    <span class="c">// only after the publish succeeded</span>
+    .<span class="m">bean</span>(DayPublisher.<span class="k">class</span>, <span class="s">"deleteCompacted"</span>)
+  .<span class="m">end</span>()
+  .<span class="m">bean</span>(RunLock.<span class="k">class</span>, <span class="s">"release"</span>);</pre>
+      </div>
+      <div class="stack">
+        <div class="card">
+          <h3 class="sky">What it provides</h3>
+          <ul>
+            <li><b>The only folder Power BI reads.</b> 90 days is 90 files, each complete.</li>
+            <li><b>Exactly-once rows.</b> Duplicates from replays are removed by <span class="mono">eventId</span>.</li>
+            <li><b>No half-written data.</b> Each day is written to a temporary path and renamed into place.</li>
+            <li><b>Late events handled.</b> A day waits out a grace period, and is re-merged if late files land afterwards.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3 class="green">Operational safety</h3>
+          <ul>
+            <li>A run lock stops two app instances compacting the same day.</li>
+            <li>Landing files are deleted only after the day file is published, so a failed run is simply retried.</li>
+          </ul>
+        </div>
+        <div class="card" style="border-color:rgba(251,191,36,.35)">
+          <h3 class="amber">Prototype test</h3>
+          <p>Inject duplicates and late events, then check for 90 files with exact row counts while a reader polls <span class="mono">reporting/</span>.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6 ROUTE 3 -->
+  <section class="slide">
+    <div class="routehead">
+      <div class="num" style="background:rgba(251,146,60,.18);color:var(--orange)">3</div>
+      <div><span class="eyebrow orange">Camel route 3 of 3</span><h2>Reference: workflow definitions to dimension tables</h2></div>
+    </div>
+    <div class="io mono"><span class="purple">Metadata resource server · workflow YAML</span><i>→</i><span class="purple">reference/*.parquet</span></div>
+    <div class="routegrid">
+      <div class="stack">
+        <div class="code mono">
+          <div class="ttl"><span class="orange">ReferenceTablesRoute.java</span><span class="dim">sketch</span></div>
+<pre><span class="k">from</span>(<span class="s">"timer:reference?period=5m"</span>)
+  .<span class="k">to</span>(<span class="s">"https://{{metadata.host}}/workflow-definitions"</span>)
+  <span class="c">// skip the run when nothing changed</span>
+  .<span class="m">filter</span>(method(ChangeDetector.<span class="k">class</span>, <span class="s">"changed"</span>))
+  .<span class="m">bean</span>(DefinitionParser.<span class="k">class</span>, <span class="s">"parseYaml"</span>)
+  .<span class="m">bean</span>(DefinitionLint.<span class="k">class</span>, <span class="s">"validate"</span>)
+  <span class="c">// flatten every type + version into tables</span>
+  .<span class="m">bean</span>(ReferenceTables.<span class="k">class</span>, <span class="s">"flatten"</span>)
+  .<span class="m">split</span>(body())                 <span class="c">// one table each</span>
+    .<span class="m">marshal</span>().parquetAvro()
+    .<span class="k">to</span>(<span class="s">"azure-storage-datalake:…/reference/_tmp"</span>)
+    .<span class="m">bean</span>(TablePublisher.<span class="k">class</span>, <span class="s">"rename"</span>);</pre>
+        </div>
+        <div class="card" style="border-color:rgba(251,191,36,.35)">
+          <h3 class="amber">Prototype test</h3>
+          <p>Publish two versions of one workflow. History recorded under the old version must keep its old meaning.</p>
+        </div>
+      </div>
+      <div class="stack">
+        <div class="card" style="padding:12px 14px">
+          <h3 class="sky">Tables it publishes</h3>
+          <table class="t">
+            <tr><th>Table</th><th>One row per</th><th>Carries</th></tr>
+            <tr><td class="mono purple">workflow_type</td><td>type, version</td><td>Display name, BPMN process id</td></tr>
+            <tr><td class="mono purple">state</td><td>type, version, state</td><td>Initial and terminal flags, SLA threshold</td></tr>
+            <tr><td class="mono purple">transition</td><td>type, version, from-state, event type</td><td>To-state</td></tr>
+            <tr><td class="mono purple">outcome_value</td><td>type, version, value</td><td>Category: success, failure, cancelled</td></tr>
+          </table>
+        </div>
+        <div class="card">
+          <h3 class="green">What it provides</h3>
+          <ul>
+            <li><b>Meaning lives in metadata.</b> "Failure" and "SLA breach" are defined by the definitions, not by report formulas.</li>
+            <li><b>Version-safe history.</b> Every definition version is kept, so a change never reinterprets old workflows.</li>
+            <li><b>A check on the producer.</b> Events whose transition is not in the definition can be flagged in the model.</li>
+            <li><b>No pipeline change for a new workflow type.</b> Publish the definition and its rows appear.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7 YAML -->
+  <section class="slide">
+    <div class="head">
+      <span class="eyebrow purple">Workflow definition</span>
+      <h2>Outcomes are process variables, so the definition declares them</h2>
+      <p class="sub">One terminal state can carry several outcomes. An <span class="mono">analytics</span> block names the variable that holds the result, and the attributes worth slicing by. Nothing undeclared leaves Cosmos.</p>
+    </div>
+    <div class="g" style="grid-template-columns:1fr 1.05fr;align-items:start">
+      <div class="code mono">
+        <div class="ttl"><span class="purple">loan-origination.yaml</span><span class="dim">proposed addition</span></div>
+<pre><span class="k">workflow</span>:
+  <span class="k">type</span>: <span class="s">loan-origination</span>
+  <span class="k">version</span>: <span class="n">7</span>
+
+<span class="k">analytics</span>:
+  <span class="k">outcome</span>:
+    <span class="k">variable</span>: <span class="s">decisionResult</span>     <span class="c"># holds the result</span>
+    <span class="k">requiredAt</span>: [<span class="s">CLOSED</span>]         <span class="c"># must be set here</span>
+    <span class="k">values</span>:
+      <span class="s">APPROVED</span>:  { <span class="k">category</span>: <span class="s">SUCCESS</span> }
+      <span class="s">DECLINED</span>:  { <span class="k">category</span>: <span class="s">FAILURE</span> }
+      <span class="s">WITHDRAWN</span>: { <span class="k">category</span>: <span class="s">CANCELLED</span> }
+
+  <span class="k">dimensions</span>:
+    - <span class="k">variable</span>: <span class="s">productCode</span>
+      <span class="k">column</span>: <span class="s">product</span>            <span class="c"># shared catalogue</span>
+      <span class="k">type</span>: <span class="s">string</span>
+      <span class="k">availableFrom</span>: <span class="s">INTAKE</span>
+      <span class="k">mutable</span>: <span class="n">false</span>
+    - <span class="k">variable</span>: <span class="s">salesChannel</span>
+      <span class="k">column</span>: <span class="s">channel</span>
+      <span class="k">mutable</span>: <span class="n">true</span>              <span class="c"># latest value wins</span></pre>
+      </div>
+      <div class="stack">
+        <div class="card">
+          <h3 class="amber">How we know to extract it: three checkpoints</h3>
+          <ul>
+            <li><b>When a definition is published.</b> A lint step rejects one with no outcome, an undeclared variable, an uncovered terminal state, or a column outside the catalogue.</li>
+            <li><b>When the engine emits an event.</b> It includes the current value of every declared variable.</li>
+            <li><b>When route 1 ingests it.</b> The extractor reads the same block and copies exactly those variables.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3 class="sky">Why a shared column catalogue</h3>
+          <p>Two workflow types that both have a product map to the same <span class="mono">product</span> column. The Parquet schema and the Power BI slicers change only when the catalogue does.</p>
+        </div>
+        <div class="card" style="border-color:rgba(192,132,252,.35)">
+          <h3 class="purple">Still to decide <span class="tag prop">OPEN</span></h3>
+          <ul>
+            <li>Who owns the column catalogue.</li>
+            <li>A flag for variables that may hold personal data, checked by the lint step.</li>
+            <li>Field names, once matched to our existing YAML conventions.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 8 POWER BI MODEL -->
+  <section class="slide">
+    <div class="head">
+      <span class="eyebrow amber">Power BI semantic model</span>
+      <h2>Two fact grains, dimensions from metadata</h2>
+      <p class="sub">Power Query groups transitions by <span class="mono">controlRecordId</span> into one row per workflow. Counting that table answers the business questions.</p>
+    </div>
+    <div class="g" style="grid-template-columns:1fr 1.1fr;align-items:start">
+      <div class="card" style="padding:10px">
+        <svg viewBox="0 0 520 392" style="width:100%;height:auto;display:block" font-size="11">
+          <g>
+            <rect x="170" y="14" width="180" height="104" rx="10" fill="#0f172a" stroke="#fbbf24" stroke-width="2"/>
+            <text x="260" y="36" text-anchor="middle" fill="#fbbf24" font-weight="700" font-size="13">Workflow</text>
+            <text x="260" y="54" text-anchor="middle" fill="#94a3b8" font-size="10">one row per controlRecordId</text>
+            <text x="260" y="72" text-anchor="middle" fill="#cbd5e1">type · started · last updated</text>
+            <text x="260" y="88" text-anchor="middle" fill="#cbd5e1">current state · outcome</text>
+            <text x="260" y="104" text-anchor="middle" fill="#cbd5e1">product · channel · …</text>
+
+            <rect x="170" y="170" width="180" height="92" rx="10" fill="#0f172a" stroke="#38bdf8" stroke-width="2"/>
+            <text x="260" y="192" text-anchor="middle" fill="#38bdf8" font-weight="700" font-size="13">Transitions</text>
+            <text x="260" y="210" text-anchor="middle" fill="#94a3b8" font-size="10">one row per event</text>
+            <text x="260" y="228" text-anchor="middle" fill="#cbd5e1">from · to · event type</text>
+            <text x="260" y="244" text-anchor="middle" fill="#cbd5e1">timestamp · time in state</text>
+
+            <rect x="14" y="300" width="150" height="74" rx="10" fill="#0f172a" stroke="#c084fc"/>
+            <text x="89" y="322" text-anchor="middle" fill="#c084fc" font-weight="700" font-size="12">State</text>
+            <text x="89" y="340" text-anchor="middle" fill="#cbd5e1" font-size="10">terminal flag</text>
+            <text x="89" y="356" text-anchor="middle" fill="#cbd5e1" font-size="10">SLA threshold</text>
+
+            <rect x="185" y="300" width="150" height="74" rx="10" fill="#0f172a" stroke="#c084fc"/>
+            <text x="260" y="322" text-anchor="middle" fill="#c084fc" font-weight="700" font-size="12">Transition definition</text>
+            <text x="260" y="340" text-anchor="middle" fill="#cbd5e1" font-size="10">legal moves</text>
+            <text x="260" y="356" text-anchor="middle" fill="#cbd5e1" font-size="10">per type and version</text>
+
+            <rect x="14" y="30" width="126" height="74" rx="10" fill="#0f172a" stroke="#c084fc"/>
+            <text x="77" y="52" text-anchor="middle" fill="#c084fc" font-weight="700" font-size="12">Outcome value</text>
+            <text x="77" y="70" text-anchor="middle" fill="#cbd5e1" font-size="10">success · failure</text>
+            <text x="77" y="86" text-anchor="middle" fill="#cbd5e1" font-size="10">cancelled</text>
+
+            <rect x="380" y="30" width="126" height="74" rx="10" fill="#0f172a" stroke="#c084fc"/>
+            <text x="443" y="52" text-anchor="middle" fill="#c084fc" font-weight="700" font-size="12">Workflow type</text>
+            <text x="443" y="70" text-anchor="middle" fill="#cbd5e1" font-size="10">display name</text>
+            <text x="443" y="86" text-anchor="middle" fill="#cbd5e1" font-size="10">version</text>
+
+            <rect x="380" y="186" width="126" height="60" rx="10" fill="#0f172a" stroke="#334155"/>
+            <text x="443" y="212" text-anchor="middle" fill="#cbd5e1" font-weight="700" font-size="12">Date</text>
+            <text x="443" y="230" text-anchor="middle" fill="#94a3b8" font-size="10">started or completed</text>
+          </g>
+          <g stroke="#475569" stroke-width="1.5" fill="none">
+            <path d="M260 118 L260 170"/><path d="M140 67 L170 67"/><path d="M350 67 L380 67"/>
+            <path d="M350 216 L380 216"/><path d="M443 186 C443 150,380 130,350 100"/>
+            <path d="M210 262 C200 285,120 280,100 300"/><path d="M260 262 L260 300"/>
+          </g>
+          <text x="268" y="140" fill="#94a3b8" font-size="10">1</text><text x="268" y="164" fill="#94a3b8" font-size="10">many</text>
+          <text x="14" y="140" fill="#64748b" font-size="10">purple: from reference/</text>
+        </svg>
+      </div>
+      <div class="stack" style="gap:8px">
+        <div class="card" style="border-color:rgba(251,191,36,.4);padding:11px 14px">
+          <h3 class="amber">How many workflows of type x over the last n days?</h3>
+          <p>Count workflow rows, filtered by type and a date slicer. Start date by default; completion date is also on the table.</p>
+        </div>
+        <div class="card" style="border-color:rgba(251,191,36,.4);padding:11px 14px">
+          <h3 class="amber">How many workflows with attribute x resulted in outcome y?</h3>
+          <p>Count workflow rows, filtered on a catalogue column and on outcome. Workflows with no outcome yet count as in progress.</p>
+        </div>
+        <div class="g g2" style="gap:8px">
+          <div class="card" style="padding:11px 14px"><h3 class="sky">Where do workflows wait?</h3><p>Average time in state, by state.</p></div>
+          <div class="card" style="padding:11px 14px"><h3 class="sky">SLA breaches</h3><p>Time in state above that state's threshold.</p></div>
+          <div class="card" style="padding:11px 14px"><h3 class="rose">Unresolved outcomes</h3><p>Terminal workflows whose outcome is missing or unlisted.</p></div>
+          <div class="card" style="padding:11px 14px"><h3 class="rose">Invalid transitions</h3><p>Events whose move is not in the definition.</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 9 DEMO -->
+  <section class="slide">
+    <div class="head" style="display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:10px">
+      <div><span class="eyebrow amber">Interactive mock</span><h2>Click a workflow, see its live timeline</h2></div>
+      <span class="pill" style="font-weight:600;letter-spacing:0">Click a row · illustrative data</span>
+    </div>
+    <div class="shell">
+      <div class="shellbar">
+        <div><span style="padding:1px 6px;border-radius:4px;background:rgba(239,68,68,.2);color:#f87171;font-weight:700">NG</span>&nbsp; <b>Workflow Operations Portal</b> <span class="dim">/</span> <span class="sky">Analytics</span></div>
+        <div class="mono muted">Signed in with Entra ID</div>
+      </div>
+      <div class="shellgrid">
+        <div class="pane" style="border-right:1px solid var(--line);background:rgba(15,23,42,.4)">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <div><div class="eyebrow amber" style="font-size:10px">Embedded Power BI report</div><div style="font-size:13px;font-weight:600">loan-origination · last 30 days</div></div>
+            <span class="mono" style="font-size:10.5px;background:var(--line);padding:3px 8px;border-radius:4px;color:var(--soft)">Import mode</span>
+          </div>
+          <div class="kpis">
+            <div class="kpi"><div>Workflows started</div><div>29,640</div></div>
+            <div class="kpi"><div>Broker channel → declined</div><div class="rose">1,204</div></div>
+            <div class="kpi"><div>Longest wait</div><div class="sky">Manual review</div></div>
+          </div>
+          <div class="note">Workflow table visual. Selecting a row raises <span class="mono amber">dataSelected</span> with its <span class="mono">controlRecordId</span>.</div>
+          <button class="row sel" onclick="inspect('CR-90412',this)"><span class="mono sky" style="font-weight:700">CR-90412</span><span>HELOC · Broker</span><span class="mono muted">MANUAL_REVIEW</span><span class="badge b-run">IN PROGRESS</span></button>
+          <button class="row" onclick="inspect('CR-90488',this)"><span class="mono sky" style="font-weight:700">CR-90488</span><span>Mortgage · Broker</span><span class="mono muted">CLOSED</span><span class="badge b-bad">DECLINED</span></button>
+          <button class="row" onclick="inspect('CR-90501',this)"><span class="mono sky" style="font-weight:700">CR-90501</span><span>HELOC · Direct</span><span class="mono muted">CLOSED</span><span class="badge b-ok">APPROVED</span></button>
+        </div>
+        <div class="pane">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <span class="eyebrow teal" style="font-size:10px">Live workflow timeline · Cosmos DB</span>
+            <span class="mono" style="font-size:10px;padding:2px 7px;border-radius:4px;background:rgba(45,212,191,.15);color:#5eead4">single-partition query</span>
+          </div>
+          <div class="mono" id="tlQuery" style="font-size:10.5px;color:var(--muted);margin-top:8px;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:6px 8px"></div>
+          <ul class="tl mono" id="tl"></ul>
+          <div class="note" style="border-top:1px solid var(--line);padding-top:8px">Angular passes the id to the backend API, which reads every event for that workflow from one Cosmos partition. Power BI never touches Cosmos.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 10 PROTOTYPE -->
+  <section class="slide">
+    <div class="head">
+      <span class="eyebrow green">Feasibility prototype</span>
+      <h2>What we built, and what Power BI has now proved</h2>
+      <p class="sub">The pipeline is built for real. Power BI Desktop and the Power BI Service read the sample lake from ADLS Gen2 with Entra ID only, and the numbers match the files.</p>
+    </div>
+    <div class="g g3" style="align-items:start">
+      <div class="card" style="border-color:rgba(52,211,153,.4)">
+        <h3 class="green">Built for real</h3>
+        <ul>
+          <li>All three Camel routes in one Spring Boot app.</li>
+          <li>A real ADLS Gen2 account, so files land on the true endpoint.</li>
+          <li>Event Hubs emulator with 16 partitions, keyed by <span class="mono">controlRecordId</span>.</li>
+          <li>A stub metadata server with sample definitions, including two versions of one workflow.</li>
+          <li>A synthetic producer that walks the definitions, with duplicates, late events and invalid transitions injected.</li>
+        </ul>
+      </div>
+      <div class="card" style="border-color:rgba(56,189,248,.4)">
+        <h3 class="sky">Verified in Power BI</h3>
+        <ul>
+          <li><b>Desktop:</b> ZSTD Parquet loads unchanged. 1,292 transitions, 500 workflows; every measure matches the files.</li>
+          <li><b>Service:</b> published, OAuth2 credentials, refresh in ~6&nbsp;s with no gateway.</li>
+          <li><b>Script fixes:</b> decode <span class="mono">%3D</span> in folder paths, timestamps to UTC, replace auto-detected relationships.</li>
+          <li><b>Access:</b> <span class="mono">Storage Blob Data Reader</span> on the container; shared key stays off.</li>
+        </ul>
+      </div>
+      <div class="card" style="border-color:rgba(251,191,36,.4)">
+        <h3 class="amber">Angular embed — in progress</h3>
+        <ul>
+          <li><span class="mono">powerbi-client-angular</span> + MSAL sign-in, single-tenant SPA registration, no secret.</li>
+          <li>Embed URL from the REST API; workflow-type filter and <span class="mono">dataSelected</span> wired.</li>
+          <li>Builds and tests pass; report render after sign-in still to confirm.</li>
+        </ul>
+        <p class="note">Still open: scheduled refresh with a service principal, a shared workspace and licences.</p>
+      </div>
+    </div>
+    <div class="card" style="margin-top:14px;border-color:rgba(192,132,252,.35);display:flex;gap:18px;align-items:center;padding:11px 16px">
+      <span class="tag prop" style="flex:none">OPEN BEFORE BUILD</span>
+      <p>Confirm the three producer changes · share a sample definition YAML · name three to five attributes to slice by · add a workflow-level table for drill-through.</p>
+    </div>
+  </section>
+
+  <!-- 11 ROADMAP -->
+  <section class="slide">
+    <div class="head" style="margin-bottom:26px">
+      <span class="eyebrow sky">After the PoC</span>
+      <h2>What carries forward to Microsoft Fabric</h2>
+      <p class="sub">The file layout, the reference tables and the Angular container carry over. The semantic model is rebuilt for Direct Lake and the reports are re-pointed at it.</p>
+    </div>
+    <div class="g g3">
+      <div class="card" style="border:2px solid rgba(251,191,36,.8);position:relative;padding-top:22px">
+        <span class="tag" style="position:absolute;top:-10px;left:16px;background:var(--amber);color:#020617">PHASE 1 · POC</span>
+        <h3 style="font-size:15px">Camel and plain Parquet</h3>
+        <p style="margin-bottom:8px">Prove the pipeline, the data contract and the embedded experience.</p>
+        <ul><li>Three Camel routes to ADLS Gen2</li><li>Daily files plus reference tables</li><li>Power BI Pro, Import mode</li><li>Angular container and timeline drawer</li></ul>
+      </div>
+      <div class="card" style="position:relative;padding-top:22px">
+        <span class="tag" style="position:absolute;top:-10px;left:16px;background:var(--line2);color:var(--soft)">PHASE 2 · OPTIONAL</span>
+        <h3 style="font-size:15px">SQL layer over the same files</h3>
+        <p style="margin-bottom:8px">Only if history grows well past 90 days or other tools need the data.</p>
+        <ul><li>Same routes, same files</li><li>Serverless SQL views over the folders</li><li>Import or DirectQuery</li><li>Angular unchanged</li></ul>
+      </div>
+      <div class="card" style="border:2px solid rgba(56,189,248,.7);position:relative;padding-top:22px;background:linear-gradient(180deg,rgba(8,47,73,.8),rgba(15,23,42,.9))">
+        <span class="tag" style="position:absolute;top:-10px;left:16px;background:var(--sky);color:#020617">PHASE 3 · TARGET</span>
+        <h3 style="font-size:15px">Fabric and Direct Lake</h3>
+        <p style="margin-bottom:8px">Fresher data without scheduled refreshes.</p>
+        <ul><li>Convert the Parquet folders to Delta</li><li>Cosmos DB mirroring into OneLake</li><li>New Direct Lake model, reports rebound</li><li>Compaction route can be retired</li></ul>
+      </div>
+    </div>
+  </section>
+
+  <div class="bottom">
+    <div class="bar"><div id="autoplayBar"></div></div>
+    <div class="nav">
+      <div id="dots"></div>
+      <div><button class="navbtn" onclick="prevSlide()">← Prev</button><button class="navbtn next" onclick="nextSlide()">Next →</button></div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Scale the fixed stage to the window
+  const stage = document.getElementById('stage');
+  function fit(){ stage.style.transform = 'scale(' + Math.min(innerWidth/1280, innerHeight/720) + ')'; }
+  addEventListener('resize', fit); fit();
+
+  const slides = document.querySelectorAll('.slide');
+  const total = slides.length;
+  let current = 0, autoplay = false, timer = null, progress = 0;
+  const DURATION = 9000;
+  const dots = document.getElementById('dots');
+  slides.forEach((_, i) => { const b = document.createElement('button'); b.onclick = () => goToSlide(i); b.setAttribute('aria-label','Slide ' + (i+1)); dots.appendChild(b); });
+
+  function updateUI(){
+    slides.forEach((s, i) => s.classList.toggle('active', i === current));
+    [...dots.children].forEach((d, i) => d.classList.toggle('on', i === current));
+    document.getElementById('slideCounter').textContent = String(current+1).padStart(2,'0') + ' / ' + String(total).padStart(2,'0');
+    progress = 0; document.getElementById('autoplayBar').style.width = '0%';
+  }
+  function goToSlide(i){ current = (i + total) % total; updateUI(); }
+  function nextSlide(){ goToSlide(current + 1); }
+  function prevSlide(){ goToSlide(current - 1); }
+  function toggleAutoplay(){
+    autoplay = !autoplay;
+    document.getElementById('autoplayDot').classList.toggle('on', autoplay);
+    document.getElementById('autoplayLabel').textContent = autoplay ? 'Playing…' : 'Auto-Play Reel';
+    clearInterval(timer);
+    if (autoplay) timer = setInterval(() => {
+      progress += 100;
+      document.getElementById('autoplayBar').style.width = (progress / DURATION * 100) + '%';
+      if (progress >= DURATION) nextSlide();
+    }, 100);
+    else { progress = 0; document.getElementById('autoplayBar').style.width = '0%'; }
+  }
+  document.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); nextSlide(); }
+    if (e.key === 'ArrowLeft') prevSlide();
+  });
+
+  // Demo: timeline drawer
+  const timelines = {
+    'CR-90412': [
+      ['09:10:41','APPLICATION_SUBMITTED','— → INTAKE',''],
+      ['09:12:03','INTAKE_COMPLETED','INTAKE → CREDIT_CHECK','1m 22s in INTAKE'],
+      ['09:12:06','CREDIT_CHECK_FAILED','CREDIT_CHECK → MANUAL_REVIEW','3s in CREDIT_CHECK'],
+      ['now','waiting','in MANUAL_REVIEW','outcome not yet set', true]
+    ],
+    'CR-90488': [
+      ['Mon 14:02','APPLICATION_SUBMITTED','— → INTAKE',''],
+      ['Mon 14:09','INTAKE_COMPLETED','INTAKE → CREDIT_CHECK','7m in INTAKE'],
+      ['Mon 14:09','CREDIT_CHECK_PASSED','CREDIT_CHECK → UNDERWRITING','4s in CREDIT_CHECK'],
+      ['Wed 10:30','UNDERWRITING_DECIDED','UNDERWRITING → CLOSED','1d 20h in UNDERWRITING · decisionResult = DECLINED', true]
+    ],
+    'CR-90501': [
+      ['Tue 11:15','APPLICATION_SUBMITTED','— → INTAKE',''],
+      ['Tue 11:18','INTAKE_COMPLETED','INTAKE → CREDIT_CHECK','3m in INTAKE'],
+      ['Tue 11:18','CREDIT_CHECK_PASSED','CREDIT_CHECK → UNDERWRITING','2s in CREDIT_CHECK'],
+      ['Tue 15:40','UNDERWRITING_DECIDED','UNDERWRITING → CLOSED','4h 22m in UNDERWRITING · decisionResult = APPROVED', true]
+    ]
+  };
+  function inspect(id, btn){
+    document.querySelectorAll('.row').forEach(r => r.classList.remove('sel'));
+    if (btn) btn.classList.add('sel');
+    document.getElementById('tlQuery').textContent = "SELECT * FROM c WHERE c.controlRecordId = '" + id + "' ORDER BY c.timestamp";
+    const tl = document.getElementById('tl'); tl.textContent = '';
+    timelines[id].forEach(([t, ev, move, note, end]) => {
+      const li = document.createElement('li'); if (end) li.className = 'end';
+      const a = document.createElement('div'); a.innerHTML = '<span class="dim"></span> <b></b>';
+      a.children[0].textContent = t; a.children[1].textContent = ev;
+      const b = document.createElement('div'); b.className = 'teal'; b.textContent = move;
+      li.append(a, b);
+      if (note) { const c = document.createElement('div'); c.className = 'muted'; c.textContent = note; li.append(c); }
+      tl.appendChild(li);
+    });
+  }
+  inspect('CR-90412', document.querySelector('.row'));
+  updateUI();
+</script>
+</body>
+</html>

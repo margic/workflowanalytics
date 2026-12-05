@@ -1,0 +1,33 @@
+workflow:
+  type: account-opening
+  version: 3
+  domain: onboarding
+  displayName: Account opening
+  bpmnProcessId: Process_AccountOpening
+
+states:
+  - { id: KYC,           initial: true, slaMs: 3600000 }
+  - { id: ACCOUNT_SETUP, slaMs: 900000 }
+  - { id: DONE,          terminal: true }
+  - { id: ABANDONED,     terminal: true }
+
+transitions:
+  - { event: OPENING_REQUESTED, to: KYC }
+  - { from: KYC,           event: KYC_PASSED,       to: ACCOUNT_SETUP }
+  - { from: KYC,           event: KYC_FAILED,       to: DONE }
+  - { from: KYC,           event: CUSTOMER_DROPPED, to: ABANDONED }
+  - { from: ACCOUNT_SETUP, event: ACCOUNT_CREATED,  to: DONE }
+
+analytics:
+  outcome:
+    variable: result
+    requiredAt: [DONE, ABANDONED]
+    values:
+      OPENED:    { category: SUCCESS }
+      REJECTED:  { category: FAILURE }
+      ABANDONED: { category: CANCELLED }
+  dimensions:
+    - { variable: custNo,     column: customerNumber, type: string }
+    - { variable: channel,    column: channel,        type: string }
+    - { variable: kyc,        column: kycLevel,       type: string }
+    - { variable: branchCode, column: branch,         type: string }

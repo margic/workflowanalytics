@@ -1,0 +1,38 @@
+<header>
+  <h1>Workflow analytics</h1>
+  <span class="status">{{ status() }}</span>
+  @if (user()) {
+    <span class="user">{{ user() }}</span>
+  }
+</header>
+
+<section class="toolbar">
+  <label>
+    Workflow type (Angular → Power BI filter)
+    <select #wt (change)="filterWorkflowType(wt.value)">
+      @for (t of workflowTypes; track t) {
+        <option [value]="t">{{ t || 'All' }}</option>
+      }
+    </select>
+  </label>
+  @if (selectedWorkflowId()) {
+    <span class="drill">Selected workflow: <strong>{{ selectedWorkflowId() }}</strong> (timeline drawer would open here)</span>
+  }
+</section>
+
+<main>
+  @if (embedConfig(); as config) {
+    <powerbi-report [embedConfig]="config" [eventHandlers]="eventHandlers" cssClassName="report-frame"></powerbi-report>
+  } @else {
+    <div class="report-frame placeholder">{{ status() }}</div>
+  }
+
+  <aside>
+    <h2>Event log</h2>
+    <ol>
+      @for (e of events(); track $index) {
+        <li><span class="t">{{ e.time }}</span> <b>{{ e.name }}</b> {{ e.detail }}</li>
+      }
+    </ol>
+  </aside>
+</main>

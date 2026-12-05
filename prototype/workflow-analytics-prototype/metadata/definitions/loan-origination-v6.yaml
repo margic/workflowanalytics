@@ -1,0 +1,33 @@
+workflow:
+  type: loan-origination
+  version: 6
+  domain: lending
+  displayName: Loan origination
+  bpmnProcessId: Process_LoanOrigination
+
+states:
+  - { id: INTAKE,       initial: true, slaMs: 600000 }
+  - { id: CREDIT_CHECK, slaMs: 60000 }
+  - { id: UNDERWRITING, slaMs: 86400000 }
+  - { id: CLOSED,       terminal: true }
+
+transitions:
+  - { event: APPLICATION_SUBMITTED, to: INTAKE }
+  - { from: INTAKE,       event: INTAKE_COMPLETED,      to: CREDIT_CHECK }
+  - { from: INTAKE,       event: APPLICATION_WITHDRAWN, to: CLOSED }
+  - { from: CREDIT_CHECK, event: CREDIT_CHECK_PASSED,   to: UNDERWRITING }
+  - { from: CREDIT_CHECK, event: CREDIT_CHECK_FAILED,   to: CLOSED }
+  - { from: UNDERWRITING, event: UNDERWRITING_DECIDED,  to: CLOSED }
+
+analytics:
+  outcome:
+    variable: decisionResult
+    requiredAt: [CLOSED]
+    values:
+      APPROVED:  { category: SUCCESS }
+      DECLINED:  { category: FAILURE }
+      WITHDRAWN: { category: CANCELLED }
+  dimensions:
+    - { variable: borrowerId,   column: customerNumber, type: string, availableFrom: INTAKE }
+    - { variable: salesChannel, column: channel,        type: string, mutable: true }
+    - { variable: productCode,  column: product,        type: string }
