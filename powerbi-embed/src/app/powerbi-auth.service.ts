@@ -8,8 +8,8 @@ import {
 import { embedSettings } from './embed.config';
 
 /**
- * Gets an Entra ID access token for the Power BI REST API (user owns data).
- * Uses the redirect flow: on first visit the browser goes to the Microsoft sign-in page and comes back.
+ * Entra ID sign-in for the Power BI REST API (user owns data), using the redirect flow.
+ * Nothing here redirects on its own: the landing page starts sign-in when the user asks for it.
  */
 @Injectable({ providedIn: 'root' })
 export class PowerBiAuthService {
@@ -27,21 +27,29 @@ export class PowerBiAuthService {
     return this.msal;
   }
 
-  /** Resolves with a token, or starts a redirect to sign in (the promise then never resolves). */
-  async getToken(): Promise<{ token: string; account: AccountInfo }> {
+  /** The signed-in account, if any. Also completes a sign-in that is returning from Microsoft. */
+  async restore(): Promise<AccountInfo | null> {
     const msal = await this.client();
     const redirectResult = await msal.handleRedirectPromise();
-    const account = redirectResult?.account ?? msal.getAllAccounts()[0];
-
-    if (!account) {
-      await msal.loginRedirect({ scopes: embedSettings.scopes });
-      return new Promise(() => {});
+    const account = redirectResult?.account ?? msal.getAllAccounts()[0] ?? null;
+    if (account) {
+      msal.setActiveAccount(account);
     }
-    msal.setActiveAccount(account);
+    return account;
+  }
 
+  /** Leaves the page for the Microsoft sign-in page, which always asks which account to use. */
+  async signIn(): Promise<void> {
+    const msal = await this.client();
+    await msal.loginRedirect({ scopes: embedSettings.scopes, prompt: 'select_account' });
+  }
+
+  /** Resolves with a token, or starts a redirect when Microsoft needs the user again (then never resolves). */
+  async getToken(account: AccountInfo): Promise<string> {
+    const msal = await this.client();
     try {
       const result = await msal.acquireTokenSilent({ scopes: embedSettings.scopes, account });
-      return { token: result.accessToken, account };
+      return result.accessToken;
     } catch (e) {
       if (e instanceof InteractionRequiredAuthError) {
         await msal.acquireTokenRedirect({ scopes: embedSettings.scopes, account });
@@ -51,8 +59,13 @@ export class PowerBiAuthService {
     }
   }
 
+  /**
+   * Signs out of this app only: forgets the account and its tokens in this tab. The user stays signed in
+   * to Microsoft elsewhere, and the next sign-in asks which account to use.
+   */
   async signOut(): Promise<void> {
     const msal = await this.client();
-    await msal.logoutRedirect();
+    await msal.clearCache();
+    msal.setActiveAccount(null);
   }
 }

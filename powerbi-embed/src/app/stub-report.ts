@@ -42,17 +42,18 @@ import { WorkflowTimelineService } from './workflow-timeline.service';
     </table>
   `,
   styles: `
-    :host { display: block; height: 100%; overflow: auto; padding: 0.75rem 1rem; font-size: 0.8rem; }
-    .banner { margin: 0 0 0.6rem; padding: 0.4rem 0.6rem; border-radius: 6px; background: #fff8c5; color: #7d4e00; }
-    .error { color: #a40e26; }
+    :host { display: block; height: 100%; overflow: auto; padding: 0.9rem 1.25rem; font-size: 0.8rem; color: var(--soft); }
+    .banner { margin: 0 0 0.7rem; padding: 0.4rem 0.7rem; border: 1px solid rgba(251, 191, 36, 0.3); border-radius: 6px; background: rgba(251, 191, 36, 0.1); color: #fcd34d; }
+    .error { color: var(--rose); }
     table { width: 100%; border-collapse: collapse; }
-    th { text-align: left; font-size: 0.7rem; color: #57606a; padding: 0.3rem 0.5rem; border-bottom: 1px solid #d0d7de; }
-    td { padding: 0.35rem 0.5rem; border-bottom: 1px solid #eaeef2; }
+    th { text-align: left; font-size: 0.66rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); padding: 0.35rem 0.5rem; border-bottom: 1px solid var(--line-strong); }
+    td { padding: 0.4rem 0.5rem; border-bottom: 1px solid var(--line); }
     tbody tr { cursor: pointer; }
-    tbody tr:hover, tbody tr.selected { background: #ddf4ff; }
-    tbody tr:focus-visible { outline: 2px solid #0969da; outline-offset: -2px; }
-    .id { font-family: ui-monospace, Consolas, monospace; }
-    .empty { color: #57606a; cursor: default; }
+    tbody tr:hover, tbody tr.selected { background: var(--panel-raised); }
+    tbody tr.selected { box-shadow: inset 2px 0 0 var(--amber); }
+    tbody tr:focus-visible { outline: 2px solid var(--sky); outline-offset: -2px; }
+    .id { font-family: var(--mono); font-weight: 700; color: var(--sky); }
+    .empty { color: var(--muted); cursor: default; }
   `,
 })
 export class StubReport implements OnInit, OnDestroy {

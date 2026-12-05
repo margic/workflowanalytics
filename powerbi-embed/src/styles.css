@@ -1,5 +1,32 @@
-/* You can add global styles to this file, and also import other style files */
+/*
+ * Design tokens, shared with docs/sizzle-reel.html. Components use these and no raw colours.
+ * report-theme.ts carries the same values into the embedded Power BI report, which CSS cannot reach.
+ */
+:root {
+  color-scheme: dark;
+  --bg: #0b1120;
+  --panel: #0f172a;
+  --panel-deep: #020617;
+  --panel-raised: #172033;
+  --line: #1e293b;
+  --line-strong: #334155;
+  --text: #f8fafc;
+  --soft: #cbd5e1;
+  --muted: #94a3b8;
+  --sky: #38bdf8;
+  --teal: #2dd4bf;
+  --amber: #fbbf24;
+  --green: #34d399;
+  --rose: #fb7185;
+  --purple: #c084fc;
+  --font: 'Inter', 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
+  --mono: 'JetBrains Mono', ui-monospace, 'Cascadia Mono', Consolas, monospace;
+}
+
 /* The app fills the viewport; the default body margin would add a scrollbar. */
 body {
   margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font);
 }

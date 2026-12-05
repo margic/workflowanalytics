@@ -1,58 +1,126 @@
 <header>
   <h1>Workflow analytics</h1>
   <span class="status">{{ status() }}</span>
-  @if (user()) {
-    <span class="user">{{ user() }}</span>
-  }
+  <span class="account">
+    @if (user()) {
+      <span class="user">{{ user() }}</span>
+      <button type="button" (click)="signOut()">Sign out</button>
+    } @else if (monitor) {
+      <a href="/">Back to start</a>
+    } @else if (stub) {
+      <a href="/">Leave stub report</a>
+    }
+  </span>
 </header>
 
-<section class="toolbar">
-  <label>
-    Workflow type
-    <select #wt (change)="filterWorkflowType(wt.value)">
-      @for (t of workflowTypes; track t) {
-        <option [value]="t">{{ t || 'All' }}</option>
+@if (view() === 'landing') {
+  <main class="landing">
+    <section class="intro">
+      <p class="eyebrow">Local prototype</p>
+      <h2>Workflow reporting, <em>from event to live timeline</em></h2>
+      <p>
+        Workflow events flow through the pipeline into Parquet files, which a Power BI report reads. Pick a
+        workflow in the report and this app shows its live timeline from the operational store.
+      </p>
+      <div class="actions">
+        <button type="button" class="primary" (click)="signIn()">Sign in with Microsoft</button>
+        <a href="/?stub=1">Open the stub report, no sign-in</a>
+        <a href="/?view=monitor">Monitor the Camel routes</a>
+      </div>
+      <p class="note">
+        Sign in with the account that can open the report in Power BI. Microsoft asks which account to use
+        every time, so a wrong choice is easy to undo: sign out, then sign in again.
+      </p>
+      @if (signInError(); as error) {
+        <p class="error" role="alert">Sign-in did not complete: {{ error }}</p>
       }
-    </select>
-  </label>
-  @if (pages().length) {
-    <nav aria-label="Report pages">
-      @for (p of pages(); track p.name) {
-        <button type="button" (click)="goToPage(p.name)">{{ p.displayName }}</button>
-      }
-    </nav>
-  }
-  <span class="hint">Select a workflow row in the report to open its live timeline.</span>
-</section>
+    </section>
 
-<main [class.with-drawer]="selectedWorkflowId()">
-  @if (stub) {
-    <app-stub-report class="report-frame" (dataSelected)="onDataSelected($event)" />
-  } @else if (embedConfig(); as config) {
-    <powerbi-report [embedConfig]="config" [eventHandlers]="eventHandlers" cssClassName="report-frame"></powerbi-report>
-  } @else {
-    <div class="report-frame placeholder">{{ status() }}</div>
-  }
-
-  <aside>
-    @if (selectedWorkflowId(); as id) {
-      <app-timeline-drawer
-        [controlRecordId]="id"
-        [timeline]="timeline()"
-        [error]="timelineError()"
-        [canShowInReport]="!stub"
-        (closed)="closeTimeline()"
-        (refresh)="openTimeline(id)"
-        (showInReport)="showInReport($event)"
-      />
-    }
-    <details class="log" [open]="!selectedWorkflowId()">
-      <summary>Event log ({{ events().length }})</summary>
-      <ol>
-        @for (e of events(); track $index) {
-          <li><span class="t">{{ e.time }}</span> <b>{{ e.name }}</b> {{ e.detail }}</li>
+    <section class="checks" aria-label="What is running">
+      <h3>What is running</h3>
+      <dl>
+        <dt>This app</dt>
+        <dd><span class="dot ok"></span>Running on port 4200</dd>
+        <dt>Pipeline API</dt>
+        <dd>
+          @if (pipelineUp() === null) {
+            <span class="dot"></span>Checking {{ timelineApi }}…
+          } @else if (pipelineUp()) {
+            <span class="dot ok"></span>Answering on {{ timelineApi }}.
+            <a href="/?view=monitor">Monitor the routes</a>
+          } @else {
+            <span class="dot bad"></span>Not reachable on {{ timelineApi }}. Start it with
+            <code>.\scripts\start-e2e.ps1</code>; timelines will not load until then.
+          }
+        </dd>
+        <dt>Power BI report</dt>
+        <dd><span class="dot"></span>Checked after you sign in</dd>
+      </dl>
+    </section>
+  </main>
+} @else if (view() === 'monitor') {
+  <app-route-monitor />
+} @else if (view() === 'starting') {
+  <main class="landing"><p class="note">{{ status() }}</p></main>
+} @else {
+  <section class="toolbar">
+    <label>
+      Workflow type
+      <select #wt (change)="filterWorkflowType(wt.value)">
+        @for (t of workflowTypes; track t) {
+          <option [value]="t">{{ t || 'All' }}</option>
         }
-      </ol>
-    </details>
-  </aside>
-</main>
+      </select>
+    </label>
+    @if (pages().length) {
+      <nav aria-label="Report pages">
+        @for (p of pages(); track p.name) {
+          <button type="button" [attr.aria-current]="p.name === activePage() ? 'page' : null" (click)="goToPage(p.name)">
+            {{ p.displayName }}
+          </button>
+        }
+      </nav>
+    }
+    <span class="hint">Select a workflow row in the report to open its live timeline.</span>
+  </section>
+
+  <main class="workspace" [class.with-drawer]="selectedWorkflowId()">
+    @if (stub) {
+      <app-stub-report class="report-frame" (dataSelected)="onDataSelected($event)" />
+    } @else if (embedConfig(); as config) {
+      <powerbi-report [embedConfig]="config" [eventHandlers]="eventHandlers" cssClassName="report-frame"></powerbi-report>
+    } @else {
+      <div class="report-frame placeholder">
+        <p>{{ status() }}</p>
+        @if (status().startsWith('Failed')) {
+          <p class="note">
+            If {{ user() }} is not the account that can open the report, sign out and choose another.
+          </p>
+          <button type="button" class="primary" (click)="signOut()">Sign out</button>
+        }
+      </div>
+    }
+
+    <aside>
+      @if (selectedWorkflowId(); as id) {
+        <app-timeline-drawer
+          [controlRecordId]="id"
+          [timeline]="timeline()"
+          [error]="timelineError()"
+          [canShowInReport]="!stub"
+          (closed)="closeTimeline()"
+          (refresh)="openTimeline(id)"
+          (showInReport)="showInReport($event)"
+        />
+      }
+      <details class="log" [open]="!selectedWorkflowId()">
+        <summary>Event log ({{ events().length }})</summary>
+        <ol>
+          @for (e of events(); track $index) {
+            <li><span class="t">{{ e.time }}</span> <b>{{ e.name }}</b> {{ e.detail }}</li>
+          }
+        </ol>
+      </details>
+    </aside>
+  </main>
+}

@@ -5,6 +5,7 @@
   </div>
   <button type="button" class="icon" (click)="closed.emit()" aria-label="Close timeline">✕</button>
 </header>
+<p class="query">SELECT * FROM c WHERE c.controlRecordId = '{{ controlRecordId() }}'</p>
 
 @if (error(); as message) {
   <p class="error" role="alert">{{ message }}</p>
@@ -61,7 +62,7 @@
   <footer>
     <button type="button" (click)="refresh.emit()">Refresh</button>
     @if (canShowInReport()) {
-      <button type="button" (click)="showInReport.emit(t.controlRecordId)">Show in report</button>
+      <button type="button" class="primary" (click)="showInReport.emit(t.controlRecordId)">Show in report</button>
     }
     <span>{{ t.events.length }} events · single-partition query</span>
   </footer>

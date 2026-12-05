@@ -1,9 +1,12 @@
 import { Component, OnInit, inject, signal, viewChild } from '@angular/core';
 import { PowerBIEmbedModule } from 'powerbi-client-angular';
 import { Embed, IReportEmbedConfiguration, models, Report, service } from 'powerbi-client';
-import { embedSettings, useStubReport } from './embed.config';
+import { AccountInfo } from '@azure/msal-browser';
+import { embedSettings, useMonitor, useStubReport } from './embed.config';
+import { reportTheme } from './report-theme';
 import { PowerBiAuthService } from './powerbi-auth.service';
 import { controlRecordIdOf, describeSelection, ReportSelection } from './report-selection';
+import { RouteMonitor } from './route-monitor';
 import { StubReport } from './stub-report';
 import { TimelineDrawer } from './timeline-drawer';
 import { WorkflowTimeline } from './workflow-timeline.model';
@@ -16,12 +19,12 @@ interface LoggedEvent {
 }
 
 /**
- * The container: an embedded report on the left, and a drawer on the right that shows the live
- * timeline of whichever workflow is selected in the report.
+ * The container. Signed out, it is a landing page. Signed in (or with ?stub=1), it is an embedded report
+ * on the left and a drawer on the right that shows the live timeline of the workflow selected in the report.
  */
 @Component({
   selector: 'app-root',
-  imports: [PowerBIEmbedModule, StubReport, TimelineDrawer],
+  imports: [PowerBIEmbedModule, RouteMonitor, StubReport, TimelineDrawer],
   templateUrl: './app.html',
   styleUrl: './app.css',
 })
@@ -30,11 +33,21 @@ export class App implements OnInit {
   private readonly timelines = inject(WorkflowTimelineService);
 
   protected readonly stub = useStubReport();
-  protected readonly status = signal(this.stub ? 'Stub report' : 'Signing in…');
+  /** 'starting' until we know whether someone is signed in. */
+  protected readonly monitor = useMonitor();
+  protected readonly view = signal<'starting' | 'landing' | 'report' | 'monitor'>(
+    this.monitor ? 'monitor' : this.stub ? 'report' : 'starting',
+  );
+  protected readonly status = signal(this.monitor ? 'Pipeline monitor' : this.stub ? 'Stub report' : 'Checking sign-in…');
   protected readonly user = signal('');
+  protected readonly signInError = signal<string | null>(null);
+  /** Whether the pipeline's timeline API answers: null while checking. */
+  protected readonly pipelineUp = signal<boolean | null>(null);
+  protected readonly timelineApi = embedSettings.timelineApi;
   protected readonly embedConfig = signal<IReportEmbedConfiguration | null>(null);
   protected readonly events = signal<LoggedEvent[]>([]);
   protected readonly pages = signal<{ name: string; displayName: string }[]>([]);
+  protected readonly activePage = signal('');
   protected readonly workflowTypes = ['', 'loan-origination', 'account-opening'];
 
   protected readonly selectedWorkflowId = signal<string | null>(null);
@@ -49,7 +62,10 @@ export class App implements OnInit {
   protected readonly eventHandlers = new Map<string, (event?: service.ICustomEvent<any>, embed?: Embed) => void>([
     ['loaded', (_e, embed) => void this.onLoaded(embed as Report)],
     ['rendered', () => this.log('rendered', 'visuals rendered')],
-    ['pageChanged', (e) => this.log('pageChanged', e?.detail?.newPage?.displayName ?? '')],
+    ['pageChanged', (e) => {
+      this.activePage.set(e?.detail?.newPage?.name ?? '');
+      this.log('pageChanged', e?.detail?.newPage?.displayName ?? '');
+    }],
     ['error', (e) => {
       const d = e?.detail;
       this.log('error', JSON.stringify(d));
@@ -59,12 +75,70 @@ export class App implements OnInit {
   ]);
 
   async ngOnInit(): Promise<void> {
+    if (this.monitor) {
+      return;
+    }
+    void this.checkPipeline();
     if (this.stub) {
       return;
     }
     try {
-      const { token, account } = await this.auth.getToken();
-      this.user.set(account.username);
+      const account = await this.auth.restore();
+      if (account) {
+        await this.loadReport(account);
+      } else {
+        this.status.set('Signed out');
+        this.view.set('landing');
+      }
+    } catch (e) {
+      // For example the user cancelled at Microsoft, or picked an account from another directory.
+      this.signInError.set((e as Error).message);
+      this.status.set('Signed out');
+      this.view.set('landing');
+    }
+  }
+
+  protected async signIn(): Promise<void> {
+    this.signInError.set(null);
+    this.status.set('Going to Microsoft sign-in…');
+    try {
+      await this.auth.signIn();
+    } catch (e) {
+      this.signInError.set((e as Error).message);
+      this.status.set('Signed out');
+    }
+  }
+
+  /** Forget the account in this app and go back to the landing page, where another account can be chosen. */
+  protected async signOut(): Promise<void> {
+    await this.auth.signOut();
+    this.report = undefined;
+    this.embedConfig.set(null);
+    this.pages.set([]);
+    this.events.set([]);
+    this.selectedWorkflowId.set(null);
+    this.timeline.set(null);
+    this.timelineError.set(null);
+    this.user.set('');
+    this.status.set('Signed out');
+    this.view.set('landing');
+  }
+
+  private async checkPipeline(): Promise<void> {
+    try {
+      const res = await fetch(`${embedSettings.timelineApi}/api/demo/recent-workflows?limit=1`);
+      this.pipelineUp.set(res.ok);
+    } catch {
+      this.pipelineUp.set(false);
+    }
+  }
+
+  private async loadReport(account: AccountInfo): Promise<void> {
+    this.user.set(account.username);
+    this.view.set('report');
+    try {
+      this.status.set('Getting a Power BI token…');
+      const token = await this.auth.getToken(account);
       this.status.set('Looking up the report…');
 
       // Ask the Power BI REST API for the report's embed URL rather than building it by hand.
@@ -85,8 +159,12 @@ export class App implements OnInit {
         embedUrl: report.embedUrl,
         accessToken: token,
         tokenType: models.TokenType.Aad, // user owns data; models.TokenType.Embed for app owns data
+        // The published report keeps its own light theme; this one applies only inside this app.
+        theme: { themeJson: reportTheme },
         settings: {
-          panes: { filters: { visible: false }, pageNavigation: { visible: true } },
+          background: models.BackgroundType.Transparent,
+          // The toolbar's page buttons replace Power BI's own page tabs.
+          panes: { filters: { visible: false }, pageNavigation: { visible: false } },
         },
       });
     } catch (e) {
@@ -101,6 +179,7 @@ export class App implements OnInit {
     this.status.set('Report loaded');
     try {
       const pages = await report.getPages();
+      this.activePage.set(pages.find((p) => p.isActive)?.name ?? '');
       this.pages.set(
         pages
           .filter((p) => p.visibility !== models.SectionVisibility.HiddenInViewMode)
