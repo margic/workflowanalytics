@@ -1,0 +1,199 @@
+<div class="head">
+  <div>
+    <p class="eyebrow">Lake</p>
+    <h2>Files, as the pipeline writes them</h2>
+    <p class="sub">
+      Choose an area to see its folders, then a file to see its columns and first rows. Listed when this page
+      opens and when you choose Refresh.
+    </p>
+  </div>
+  <div class="facts-row">
+    @if (listing(); as l) {
+      <dl class="facts">
+        <div><dt>Listed</dt><dd>{{ l.asOf | date: 'HH:mm:ss' }}</dd></div>
+        <div><dt>{{ l.lake === 'adls' ? 'ADLS Gen2' : 'Local folder' }}</dt><dd>{{ l.location }}</dd></div>
+      </dl>
+    }
+    <button type="button" class="refresh" [disabled]="loading()" (click)="load()">
+      {{ loading() ? 'Listing…' : 'Refresh' }}
+    </button>
+  </div>
+</div>
+
+@if (error(); as message) {
+  <p class="error" role="alert">
+    Cannot list the lake through {{ api }}: {{ message }}.
+    @if (listing()) {
+      Showing the last listing received.
+    }
+  </p>
+}
+
+<ng-template #areaButton let-name let-note="note">
+  <button type="button" class="node area" [class.small]="name === 'quarantine'" [attr.aria-pressed]="area() === name" (click)="selectArea(name)">
+    <code>{{ name }}/</code>
+    <span class="note">{{ note }}</span>
+    @if (summary(name); as a) {
+      <span class="figures">
+        @if (a.files) {
+          <b>{{ a.files | number }}</b> {{ a.files === 1 ? 'file' : 'files' }} · <b>{{ size(a.bytes) }}</b>
+        } @else {
+          Empty
+        }
+      </span>
+      @if (a.latest) {
+        <span class="when">Last written {{ ago(a.latest) }}</span>
+      }
+    }
+  </button>
+</ng-template>
+
+@if (listing()) {
+  <section class="flow" aria-label="How files move through the pipeline">
+    <div class="node ext hub"><b>Event hub</b><span>One event per workflow transition</span></div>
+    <div class="step s1"><span class="num">1</span><b>Ingestion</b><span>each batch of events</span></div>
+    <div class="stack">
+      <ng-container *ngTemplateOutlet="areaButton; context: { $implicit: 'landing', note: 'One file per batch, domain and day. Removed once compacted.' }" />
+      <ng-container *ngTemplateOutlet="areaButton; context: { $implicit: 'quarantine', note: 'Events that could not be read.' }" />
+    </div>
+    <div class="step s2"><span class="num">2</span><b>Compaction</b><span>on a timer</span></div>
+    <div class="reporting">
+      <ng-container *ngTemplateOutlet="areaButton; context: { $implicit: 'reporting', note: 'One deduplicated file per domain and day.' }" />
+    </div>
+    <div class="step read1"><b>Import</b><span>on refresh</span></div>
+    <div class="node ext powerbi"><b>Power BI</b><span>Semantic model and report</span></div>
+
+    <div class="node ext definitions"><b>Workflow definitions</b><span>YAML, with the column catalogue</span></div>
+    <div class="step s3"><span class="num">3</span><b>Reference</b><span>on a timer, when a definition changes</span></div>
+    <div class="reference">
+      <ng-container *ngTemplateOutlet="areaButton; context: { $implicit: 'reference', note: 'Lookup tables: workflow types, states, transitions, outcomes.' }" />
+    </div>
+    <div class="step read2"><b>Import</b><span>on refresh</span></div>
+  </section>
+
+  <section class="browser" aria-label="Folders and files">
+    <p class="crumbs">
+      <code>{{ area() }}/</code>
+      @for (f of folders(); track $index) {
+        <code>{{ f }}/</code>
+      }
+      @if (selectedFile(); as f) {
+        <code class="leaf">{{ f.path.split('/').pop() }}</code>
+      }
+    </p>
+    @if (columns().length) {
+      <div class="columns">
+        @for (column of columns(); track $index) {
+          <div class="column">
+            <h3>{{ column.heading }} <small>{{ column.entries.length | number }}</small></h3>
+            <ul>
+              @for (e of column.entries; track e.name) {
+                <li>
+                  <button type="button" [attr.aria-pressed]="column.selected === e.name" (click)="select(column, e)">
+                    <span class="name">{{ e.label }}</span>
+                    <span class="meta">
+                      @if (e.folder) {
+                        {{ e.files | number }} {{ e.files === 1 ? 'file' : 'files' }} · {{ size(e.bytes) }}
+                      } @else {
+                        {{ size(e.bytes) }} · {{ ago(e.latest) }}
+                      }
+                    </span>
+                    @if (e.folder) {
+                      <span class="chevron" aria-hidden="true">›</span>
+                    }
+                  </button>
+                </li>
+              }
+            </ul>
+          </div>
+        }
+      </div>
+    } @else {
+      <p class="empty">
+        <code>{{ area() }}/</code> holds no files.
+        @if (area() === 'landing') {
+          Compaction has merged every batch into the day files.
+        } @else if (area() === 'quarantine') {
+          Every event so far could be read.
+        }
+      </p>
+    }
+  </section>
+
+  @if (gone(); as path) {
+    <p class="notice" role="status">
+      <code>{{ path }}</code> is no longer in the lake.
+      @if (path.startsWith('landing/')) {
+        Compaction merged it into its day file under <code>reporting/</code> and removed it.
+      }
+    </p>
+  }
+
+  @if (selectedFile(); as f) {
+    <section class="file" aria-label="File">
+      <header>
+        <div>
+          <h3>{{ f.path.split('/').pop() }}</h3>
+          <p class="path"><code>{{ listing()!.location }}{{ listing()!.lake === 'adls' ? '' : '/' }}{{ f.path }}</code></p>
+        </div>
+        <button type="button" (click)="closeFile()">Close</button>
+      </header>
+      <dl class="facts">
+        <div><dt>Size</dt><dd>{{ size(f.size) }}</dd></div>
+        <div><dt>Last written</dt><dd>{{ f.lastModified | date: 'd MMM, HH:mm:ss' }}</dd></div>
+        @if (detail(); as d) {
+          @if (d.rows != null) {
+            <div><dt>{{ d.format === 'parquet' ? 'Rows' : 'Lines' }}</dt><dd>{{ d.rows | number }}</dd></div>
+          }
+          @if (d.columns) {
+            <div><dt>Columns</dt><dd>{{ d.columns.length }}</dd></div>
+          }
+        }
+      </dl>
+
+      @if (detailError(); as message) {
+        <p class="error" role="alert">This file could not be read: {{ message }}</p>
+      } @else if (detail(); as d) {
+        @if (d.format === 'parquet' && d.columns?.length) {
+          <p class="sub">
+            @if ((d.preview?.length ?? 0) < (d.rows ?? 0)) {
+              The first {{ d.preview?.length }} of {{ d.rows | number }} rows.
+            } @else {
+              All {{ d.rows | number }} {{ d.rows === 1 ? 'row' : 'rows' }}.
+            }
+          </p>
+          <div class="grid" tabindex="0" role="region" aria-label="Rows of the file">
+            <table>
+              <thead>
+                <tr>
+                  @for (c of d.columns; track c.name) {
+                    <th>{{ c.name }}<small>{{ c.type }}{{ c.optional ? '' : ', required' }}</small></th>
+                  }
+                </tr>
+              </thead>
+              <tbody>
+                @for (row of d.preview; track $index) {
+                  <tr>
+                    @for (cell of row; track $index) {
+                      <td [class.null]="cell === null">{{ cell === null ? 'null' : cell }}</td>
+                    }
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        } @else if (d.format === 'text') {
+          <pre class="lines">{{ d.lines?.join('\n') }}</pre>
+        } @else if (d.format === 'parquet') {
+          <p class="empty">This file has no rows.</p>
+        } @else {
+          <p class="empty">This kind of file cannot be previewed.</p>
+        }
+      } @else {
+        <p class="empty">Reading the file…</p>
+      }
+    </section>
+  }
+} @else if (!error()) {
+  <p class="empty">Listing the lake…</p>
+}

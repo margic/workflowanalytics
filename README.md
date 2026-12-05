@@ -47,7 +47,26 @@ the PoC a place to see that the pipeline is healthy and how much data it has pro
 | Report | `http://localhost:4200` after sign-in | The embedded Power BI report, with the app's own page buttons and a workflow-type filter. Selecting a workflow row opens the timeline drawer: current state, outcome, variables and each transition with its time in state and service-level result, read live from Cosmos DB. "Show in report" filters the report to that workflow |
 | Stub report | `/?stub=1` | The same drawer and events without Power BI or sign-in, for running the PoC with no tenant |
 | Pipeline monitor | `/?view=monitor`, or a tab beside the report | The state of the three Camel routes: runs completed and failed, timings, last activity, and the ingestion checkpoint per partition. Updates every 5 seconds |
+| Lake | `/?view=lake`, or a tab beside the report | The files in the lake, laid out the way the pipeline fills them, described below. Updates when opened and on **Refresh** |
 | Metrics | `/?view=metrics`, or a tab beside the report | The size and rate of the PoC, described below. Updates when opened and on **Refresh** |
+
+### Lake
+
+![The Lake page](docs/screenshots/lake.png)
+
+The Lake page shows what the pipeline has written and lets you open any file. It reads the lake through the
+pipeline's API, so it needs no storage sign-in of its own.
+
+- **Flow:** the top panel draws the three routes and the areas they write: the event hub through Ingestion to
+  `landing/` (and `quarantine/` for unreadable events), through Compaction to `reporting/`, and the workflow
+  definitions through Reference to `reference/`, with Power BI importing the last two. Each area shows its
+  file count, size and when it was last written.
+- **Folders:** choosing an area lists its folders in columns, one level per column: domain, day and, under
+  `landing/`, hub partition.
+- **File:** choosing a file shows its full address, size, row count, each column with its type, and the first
+  50 rows.
+
+A `landing/` file disappears once compaction has merged it; the page says so if the file you had open has gone.
 
 ### Metrics
 
@@ -79,7 +98,7 @@ volume grows.
 | :--- | :--- |
 | [`prototype/workflow-analytics-prototype/`](prototype/workflow-analytics-prototype/) | The pipeline and the publisher: Spring Boot, Apache Camel, Java 21. Has its own README |
 | [`powerbi/`](powerbi/) | The report and semantic model as a Power BI project (`.pbip`, text files) |
-| [`powerbi-embed/`](powerbi-embed/) | The Angular app: embedded report, timeline drawer, pipeline monitor, metrics |
+| [`powerbi-embed/`](powerbi-embed/) | The Angular app: embedded report, timeline drawer, pipeline monitor, lake browser, metrics |
 | [`scripts/`](scripts/) | The PowerShell script that starts the stack and keeps the storage token fresh |
 | [`docker-compose.yml`](docker-compose.yml), [`docker/`](docker/) | The local stack: emulators, pipeline and publisher |
 | [`docs/`](docs/) | The [design specification](docs/poc-design-specification.md), screenshots and a short walkthrough page |
@@ -108,7 +127,8 @@ This path needs only Docker Desktop and Node.js. Nothing leaves your machine, an
 
 4. Open `http://localhost:4200/?stub=1`. A stub report lists the workflows on the stream; select one to open
    its live timeline. `http://localhost:4200/?view=monitor` shows the Camel routes and
-   `http://localhost:4200/?view=metrics` shows the size and rate of the data.
+   `http://localhost:4200/?view=lake` shows the files and `http://localhost:4200/?view=metrics` shows the
+   size and rate of the data.
 
 The Parquet files appear under `./lake-e2e`.
 
@@ -224,8 +244,8 @@ definition produces events without code changes. A new column reaches the Parque
 
 **Security and operations**
 
-- The pipeline's API has no authentication and accepts requests from any `localhost` origin. Do not expose it
-  beyond your machine.
+- The pipeline's API has no authentication and accepts requests from any `localhost` origin. Through the Lake
+  page's endpoints it serves the contents of any file in the lake. Do not expose it beyond your machine.
 - Lake access uses a personal sign-in token that expires in about an hour. The pipeline cannot renew it; a
   PowerShell window on the host does, so lake writes depend on that window staying open, the machine staying
   awake and your `az login` staying valid. If the token lapses, every lake write fails with `401` until a
