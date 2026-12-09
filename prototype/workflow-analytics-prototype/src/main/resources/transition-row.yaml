@@ -1,0 +1,23 @@
+# The built-in columns of a transition row, and where each is copied from in a control record event.
+# The row mapper (json-rowmap) reads this. The catalogue's core and domain columns are added after
+# these at runtime, and each workflow definition's analytics block gives those columns their sources.
+#
+# from: JSON Pointer into the event. A required column that is missing or invalid sends the event to quarantine.
+# The mapper only copies. A column without 'from' is computed by BatchExtractor.
+name: TransitionRow
+namespace: workflow.analytics
+columns:
+  - { name: eventId,           type: string,    from: /id,               required: true }
+  - { name: controlRecordId,   type: string,    from: /controlRecordId,  required: true }
+  - { name: workflowType,      type: string,    from: /workflowType,     required: true }
+  - { name: definitionVersion, type: int,       from: /definitionVersion }
+  - { name: eventType,         type: string,    from: /eventType }
+  - { name: fromState,         type: string,    from: /fromState }
+  - { name: toState,           type: string,    from: /toState,          required: true }
+  - { name: fromStateKey,      type: string }
+  - { name: toStateKey,        type: string,    required: true }
+  - { name: transitionKey,     type: string,    required: true }
+  - { name: eventTimestamp,    type: timestamp, from: /timestamp,        required: true }
+  - { name: timeInFromStateMs, type: long }
+  - { name: outcome,           type: string }
+  - { name: qualityFlag,       type: string }

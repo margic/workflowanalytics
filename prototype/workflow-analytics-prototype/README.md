@@ -13,11 +13,16 @@ definitions are read from `metadata/`.
 
 ## Run
 
+The prototype is built together with the row mapper library in `../json-rowmap`, so build from the parent
+folder, `prototype/`:
+
 ```bash
 mvn test
 ```
 
 ```bash
+mvn install -DskipTests
+cd workflow-analytics-prototype
 mvn spring-boot:run
 ```
 
@@ -90,9 +95,14 @@ Emulator state does not survive `docker compose down`; the lake does. Each publi
 
 ## Design points worth knowing
 
+- An event's values are copied to a row by the row mapper library, [json-rowmap](../json-rowmap/README.md),
+  which does not change them. The built-in columns and their sources are in
+  `src/main/resources/transition-row.yaml`. `SchemaFactory` adds the catalogue's core and domain columns, and
+  `BatchExtractor` gives them the sources each workflow definition's analytics block declares.
+- The columns an event does not hold are added in `BatchExtractor`, outside the mapper: the join keys,
+  `timeInFromStateMs`, the resolved `outcome` and `qualityFlag`.
 - Parquet is written with `parquet-avro` generic records, not Camel's Parquet data format, because
-  the schema is built at runtime from the column catalogue (built-in columns, then core, then the
-  domain's columns).
+  the schema is built at runtime from that spec.
 - Route 1 is synchronous and has no in-memory aggregation. A failure propagates to the caller, which
   does not checkpoint, so the batch is delivered again.
 - Landing file names come from the batch's sequence range, so redelivering the same batch overwrites.
