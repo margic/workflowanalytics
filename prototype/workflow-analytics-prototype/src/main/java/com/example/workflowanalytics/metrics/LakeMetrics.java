@@ -24,9 +24,9 @@ import org.springframework.stereotype.Component;
 @Component
 public class LakeMetrics {
 
-    private static final Pattern DAY_FILE = Pattern.compile("reporting/domain=([^/]+)/eventDate=([^/]+)/day\\.parquet");
+    private static final Pattern DAY_FILE = Pattern.compile("reporting/domain=([^/]+)/eventDate=([^/]+)/part-[^/]+\\.parquet");
 
-    /** One reporting day file. */
+    /** One reporting file: one partition's events for a domain and day. */
     public record DayFile(String domain, String eventDate, long bytes, long[] eventTimes, Set<String> workflows) {
     }
 

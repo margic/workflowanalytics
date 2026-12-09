@@ -22,12 +22,17 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
-/** Merges a day's landing files (and any existing day file) into one deduplicated day file. */
+/**
+ * Merges one partition's landing files for a day (and that partition's existing day file) into one
+ * deduplicated file. A partition has its own day file so that a run rewrites only the partitions that received
+ * events, and each rewrite is small. An event always arrives on the same partition, because events are keyed
+ * by controlRecordId, so removing duplicates within a partition is enough.
+ */
 @Component
 public class DayCompactor {
 
     private static final Logger LOG = LoggerFactory.getLogger(DayCompactor.class);
-    private static final Pattern LANDING = Pattern.compile("landing/domain=([^/]+)/eventDate=([^/]+)/.*\\.parquet");
+    private static final Pattern LANDING = Pattern.compile("landing/domain=([^/]+)/eventDate=([^/]+)/partition=([^/]+)/.*\\.parquet");
 
     private final LakeStore lake;
     private final ParquetCodec codec;
@@ -49,13 +54,13 @@ public class DayCompactor {
         running.set(false);
     }
 
-    /** Every domain and day that has landing files waiting, including days that were compacted before. */
+    /** Every domain, day and partition that has landing files waiting, including ones compacted before. */
     public List<DayKey> pendingDays() {
         Set<DayKey> days = new LinkedHashSet<>();
         for (String path : lake.list("landing")) {
             Matcher m = LANDING.matcher(path);
             if (m.matches()) {
-                days.add(new DayKey(m.group(1), m.group(2)));
+                days.add(new DayKey(m.group(1), m.group(2), m.group(3)));
             }
         }
         return new ArrayList<>(days);
@@ -90,7 +95,8 @@ public class DayCompactor {
         // Delete only after the day file is published. If this step is interrupted, the next run merges the
         // same landing files again and the deduplication makes that harmless.
         landingFiles.forEach(lake::delete);
-        LOG.info("Compacted {} {}: {} files, {} rows read, {} rows kept", day.domain(), day.eventDate(),
+        LOG.info("Compacted {} {} partition {}: {} files, {} rows read, {} rows kept", day.domain(), day.eventDate(),
+                day.partition(),
                 landingFiles.size(), read, rows.size());
     }
 

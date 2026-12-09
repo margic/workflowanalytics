@@ -1,7 +1,7 @@
 expression Diagnostics =
 		let
 		    Src = AzureStorage.DataLake("https://parquet.dfs.core.windows.net/poc/sim/reporting/"),
-		    Files = Table.SelectRows(Src, each [Name] = "day.parquet"),
+		    Files = Table.SelectRows(Src, each [Name] = "day.parquet" or (Text.StartsWith([Name], "part-") and Text.EndsWith([Name], ".parquet"))),
 		    RawLending = Parquet.Document(Table.SelectRows(Files, each Text.Contains([Folder Path], "lending")){0}[Content]),
 		    RawSchema = Table.Schema(RawLending),
 		    RawType = (c) => RawSchema{[Name = c]}[TypeName],

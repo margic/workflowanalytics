@@ -31,7 +31,7 @@ two sources (`/poc/reporting/`, `/poc/reference/`) choose **Edit credentials**, 
 ```m
 let
     Source = AzureStorage.DataLake("https://parquet.dfs.core.windows.net/poc/reporting/"),
-    DayFiles = Table.SelectRows(Source, each [Name] = "day.parquet"),
+    DayFiles = Table.SelectRows(Source, each [Name] = "day.parquet" or (Text.StartsWith([Name], "part-") and Text.EndsWith([Name], ".parquet"))),
     // The connector may return '=' in folder names escaped as %3D
     WithPath = Table.AddColumn(DayFiles, "path", each Text.Replace([Folder Path], "%3D", "="), type text),
     WithDomain = Table.AddColumn(WithPath, "domain",

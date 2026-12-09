@@ -55,7 +55,7 @@ class ReportModelStandInTest extends RouteTestBase {
         try (Statement s = db.createStatement()) {
             String root = LAKE.toString();
             s.execute("CREATE VIEW transitions AS SELECT * FROM read_parquet('" + root
-                    + "/reporting/*/*/day.parquet', hive_partitioning = true, union_by_name = true)");
+                    + "/reporting/*/*/part-*.parquet', hive_partitioning = true, union_by_name = true)");
             for (String table : List.of("state", "transition", "outcome_value", "workflow_type", "dimension")) {
                 s.execute("CREATE VIEW ref_" + table + " AS SELECT * FROM read_parquet('" + root + "/reference/"
                         + table + ".parquet')");
@@ -94,9 +94,10 @@ class ReportModelStandInTest extends RouteTestBase {
         assertThat(count("SELECT count(*) FROM workflow")).isEqualTo(generated.workflows().size());
         assertThat(lake.list("landing")).isEmpty();
         assertThat(lake.list("quarantine")).isEmpty();
-        // One file per domain and day.
+        // Every domain and day has its folder of partition files, and nothing else is there.
         assertThat(count("SELECT count(DISTINCT (domain, eventDate)) FROM transitions"))
-                .isEqualTo(lake.list("reporting").size());
+                .isEqualTo(lake.list("reporting").stream().map(p -> p.substring(0, p.lastIndexOf('/'))).distinct().count());
+        assertThat(lake.list("reporting")).allMatch(p -> p.matches(".*/part-\\d\\d\\.parquet"));
     }
 
     @Test
@@ -178,8 +179,8 @@ class ReportModelStandInTest extends RouteTestBase {
 
     @Test
     void writesTypesAndColumnsAnIndependentReaderUnderstands() throws Exception {
-        List<String> lending = describe("reporting/domain=lending/*/day.parquet");
-        List<String> onboarding = describe("reporting/domain=onboarding/*/day.parquet");
+        List<String> lending = describe("reporting/domain=lending/*/part-*.parquet");
+        List<String> onboarding = describe("reporting/domain=onboarding/*/part-*.parquet");
 
         assertThat(lending).contains("eventTimestamp:TIMESTAMP WITH TIME ZONE", "timeInFromStateMs:BIGINT",
                 "definitionVersion:INTEGER", "customerNumber:VARCHAR", "amount:BIGINT", "product:VARCHAR");

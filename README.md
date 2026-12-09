@@ -24,7 +24,7 @@ Angular app ──► embedded Power BI report
    hub, keyed by the workflow's `controlRecordId`.
 2. A Spring Boot and Apache Camel pipeline reads the hub and runs three routes:
    - **Ingestion** writes each batch of events as Parquet files under `landing/`.
-   - **Compaction** merges them into one deduplicated file per domain and day under `reporting/`.
+   - **Compaction** merges them into one deduplicated file per domain, day and partition under `reporting/`.
    - **Reference** turns the workflow definitions (YAML) into lookup tables under `reference/`.
 3. A second consumer keeps every event, with its full payload, in Cosmos DB.
 4. A Power BI semantic model imports `reporting/` and `reference/` and serves the report.

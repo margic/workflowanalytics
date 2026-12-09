@@ -30,7 +30,7 @@ class CompactionRouteTest extends RouteTestBase {
     }
 
     @Test
-    void mergesManySmallFilesIntoOneDeduplicatedFilePerDomainAndDay() {
+    void mergesManySmallFilesIntoOneDeduplicatedFilePerDomainDayAndPartition() {
         // Three partitions, two days, two domains, and one event delivered twice.
         ingest(0, List.of(loanEvent(0, "evt-1", "CR-1", "2026-12-04T08:00:00Z"),
                 loanEvent(1, "evt-2", "CR-2", "2026-12-04T09:00:00Z")));
@@ -44,9 +44,10 @@ class CompactionRouteTest extends RouteTestBase {
         compact();
 
         assertThat(lake.list("reporting")).containsExactly(
-                "reporting/domain=lending/eventDate=2026-12-04/day.parquet",
-                "reporting/domain=lending/eventDate=2026-12-05/day.parquet",
-                "reporting/domain=onboarding/eventDate=2026-12-04/day.parquet");
+                "reporting/domain=lending/eventDate=2026-12-04/part-00.parquet",
+                "reporting/domain=lending/eventDate=2026-12-04/part-01.parquet",
+                "reporting/domain=lending/eventDate=2026-12-05/part-01.parquet",
+                "reporting/domain=onboarding/eventDate=2026-12-04/part-02.parquet");
         assertThat(rows("reporting/domain=lending/eventDate=2026-12-04")).extracting(r -> str(r, "eventId"))
                 .containsExactly("evt-1", "evt-2", "evt-3");
         assertThat(rows("reporting/domain=lending/eventDate=2026-12-05")).hasSize(1);
@@ -61,8 +62,8 @@ class CompactionRouteTest extends RouteTestBase {
         compact();
         assertThat(rows("reporting")).hasSize(1);
 
-        // A late event for the same day, plus a replay of one already published.
-        ingest(6, List.of(loanEvent(40, "evt-late", "CR-9", "2026-12-04T07:00:00Z"),
+        // A late event for the same day and partition, plus a replay of one already published.
+        ingest(0, List.of(loanEvent(40, "evt-late", "CR-9", "2026-12-04T07:00:00Z"),
                 loanEvent(41, "evt-1", "CR-1", "2026-12-04T08:00:00Z")));
         compact();
 
