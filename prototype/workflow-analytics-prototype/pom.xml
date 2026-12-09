@@ -55,6 +55,9 @@
     <dependency><groupId>com.fasterxml.jackson.core</groupId><artifactId>jackson-databind</artifactId></dependency>
     <dependency><groupId>com.fasterxml.jackson.dataformat</groupId><artifactId>jackson-dataformat-yaml</artifactId></dependency>
 
+    <!-- The row mapper: JSON document to typed row, from a metadata spec. Built from ../json-rowmap -->
+    <dependency><groupId>com.margic</groupId><artifactId>json-rowmap</artifactId><version>0.1.0-SNAPSHOT</version></dependency>
+
     <!-- Parquet via Avro generic records, so the schema can be built at runtime from the catalogue -->
     <dependency><groupId>org.apache.parquet</groupId><artifactId>parquet-avro</artifactId><version>${parquet.version}</version></dependency>
     <dependency><groupId>org.apache.hadoop</groupId><artifactId>hadoop-client-api</artifactId><version>${hadoop.version}</version></dependency>

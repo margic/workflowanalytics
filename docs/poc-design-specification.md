@@ -118,7 +118,7 @@ One row per state transition.
 | `domain` | folder | **Partition** | `domain=<lending\|onboarding>`, parsed from the path in Power Query. Files in different domains carry different catalogue columns. |
 | `eventDate` | folder | **Partition** | `YYYY-MM-DD`, derived from `eventTimestamp`, parsed from the path in Power Query. |
 
-Folder layout: `reporting/domain=<domain>/eventDate=YYYY-MM-DD/day.parquet`. **[VERIFIED]** The ADLS Gen2 connector returns the folder path URL-escaped (`domain%3Dlending/eventDate%3D2026-11-28/`), so Power Query must decode `%3D` before parsing.
+Folder layout: `reporting/domain=<domain>/eventDate=YYYY-MM-DD/part-NN.parquet`, one file per Event Hubs partition (`NN`). Lakes written before this change hold one `day.parquet` per folder; the model reads both. **[VERIFIED]** The ADLS Gen2 connector returns the folder path URL-escaped (`domain%3Dlending/eventDate%3D2026-11-28/`), so Power Query must decode `%3D` before parsing.
 
 ---
 
@@ -204,10 +204,10 @@ All three routes run in one Spring Boot application.
 
 *   **Schedule:** hourly (Quartz), guarded by a run lock so only one instance compacts.
 *   **Selection:** days past a grace period, plus any already-compacted day that has new late files in `landing/`.
-*   **Process per day:** read the landing files and the existing `day.parquet` (if any); deduplicate on `eventId`; write one file to a temporary path; rename to `reporting/domain=<domain>/eventDate=YYYY-MM-DD/day.parquet`; delete the compacted landing files only after the rename succeeds.
+*   **Process per day and partition:** read that partition's landing files and its existing `part-NN.parquet` (if any); deduplicate on `eventId`; write one file to a temporary path; rename to `reporting/domain=<domain>/eventDate=YYYY-MM-DD/part-NN.parquet`; delete the compacted landing files only after the rename succeeds. An event always arrives on the same partition (events are keyed by `controlRecordId`), so deduplicating within a partition is enough. A run rewrites only the partitions that received events.
 *   **Compression:** ZSTD. **[VERIFIED]** Power BI Desktop and the Power BI Service read parquet-mr 1.18.2 ZSTD files unchanged; the Snappy fallback (`parquet.compression`) is not needed.
-*   **Result:** 90 days = 90 complete files. Power BI reads only `reporting/` and `reference/`.
-*   **Notes:** a day (~10–30k rows) is read into memory. The rename may need a small bean calling the Azure SDK directly **[VERIFY]**.
+*   **Result:** 90 days = up to 90 × 16 complete files per domain. Power BI reads only `reporting/` and `reference/`.
+*   **Notes:** one partition's share of a day (about a sixteenth of ~10–30k rows) is read into memory. The rename may need a small bean calling the Azure SDK directly **[VERIFY]**.
 
 ### 6.4 Route 3 — Reference (workflow YAML → `reference/`)
 

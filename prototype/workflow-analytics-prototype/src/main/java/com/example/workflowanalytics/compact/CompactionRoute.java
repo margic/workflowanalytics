@@ -4,10 +4,10 @@ import org.apache.camel.builder.RouteBuilder;
 import org.springframework.stereotype.Component;
 
 /**
- * Route 2: landing files to one deduplicated file per domain and day.
+ * Route 2: landing files to one deduplicated file per domain, day and partition.
  *
  * In:  direct:compact (fired by the timer when schedules are enabled)
- * Out: reporting/domain=…/eventDate=…/day.parquet
+ * Out: reporting/domain=…/eventDate=…/part-NN.parquet, one per Event Hubs partition
  */
 @Component
 public class CompactionRoute extends RouteBuilder {

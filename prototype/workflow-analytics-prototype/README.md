@@ -5,7 +5,7 @@ A standalone Spring Boot + Apache Camel prototype of the three routes in the PoC
 | Route | Camel endpoint | What it does |
 | :--- | :--- | :--- |
 | 1. Ingestion | `direct:ingestBatch` | One partition's batch of control record events → landing Parquet files, one per domain and day |
-| 2. Compaction | `direct:compact` | Landing files → one deduplicated `day.parquet` per domain and day |
+| 2. Compaction | `direct:compact` | Landing files → one deduplicated `part-NN.parquet` per domain, day and partition |
 | 3. Reference | `direct:publishReference` | Workflow definition YAML → reference tables |
 
 By default it needs no Azure services (for the Docker run with emulators and ADLS, see End-to-end mode). Storage is a local folder, events are synthetic, and workflow
@@ -13,11 +13,16 @@ definitions are read from `metadata/`.
 
 ## Run
 
+The prototype is built together with the row mapper library in `../json-rowmap`, so build from the parent
+folder, `prototype/`:
+
 ```bash
 mvn test
 ```
 
 ```bash
+mvn install -DskipTests
+cd workflow-analytics-prototype
 mvn spring-boot:run
 ```
 
@@ -27,7 +32,7 @@ result in `./lake`:
 ```text
 lake/
   landing/domain=…/eventDate=…/partition=NN/part-<firstSeq>-<lastSeq>.parquet   (empty after compaction)
-  reporting/domain=…/eventDate=…/day.parquet
+  reporting/domain=…/eventDate=…/part-NN.parquet                              (NN = Event Hubs partition)
   reference/{workflow_type,state,transition,outcome_value,dimension}.parquet
   quarantine/partition=NN/seq-….jsonl                                          (only if events were unreadable)
 ```
@@ -90,14 +95,22 @@ Emulator state does not survive `docker compose down`; the lake does. Each publi
 
 ## Design points worth knowing
 
+- An event's values are copied to a row by the row mapper library, [json-rowmap](../json-rowmap/README.md),
+  which does not change them. The built-in columns and their sources are in
+  `src/main/resources/transition-row.yaml`. `SchemaFactory` adds the catalogue's core and domain columns, and
+  `BatchExtractor` gives them the sources each workflow definition's analytics block declares.
+- The columns an event does not hold are added in `BatchExtractor`, outside the mapper: the join keys,
+  `timeInFromStateMs`, the resolved `outcome` and `qualityFlag`.
 - Parquet is written with `parquet-avro` generic records, not Camel's Parquet data format, because
-  the schema is built at runtime from the column catalogue (built-in columns, then core, then the
-  domain's columns).
+  the schema is built at runtime from that spec.
 - Route 1 is synchronous and has no in-memory aggregation. A failure propagates to the caller, which
   does not checkpoint, so the batch is delivered again.
 - Landing file names come from the batch's sequence range, so redelivering the same batch overwrites.
   Replays with different batch boundaries create duplicates, which Route 2 removes by `eventId`.
-- Route 2 compacts every domain and day that has landing files, merging with the existing day file.
+- Route 2 compacts every domain, day and partition that has landing files, merging with that partition's
+  existing file. A partition has its own file so that a run rewrites only the partitions that received events.
+  This relies on an event always arriving on the same partition, which holds because events are keyed by
+  `controlRecordId`.
   Late events are therefore handled without a grace period.
 - Events whose definition is unknown are kept under `domain=_unknown` with a quality flag.
 - The compaction lock is in-process. Several app instances need a distributed lock.
@@ -108,7 +121,7 @@ Emulator state does not survive `docker compose down`; the lake does. Each publi
 | :--- | :--- |
 | `IngestionRouteTest` | Extraction, domain/day split, outcome resolution, quality flags, quarantine, idempotent redelivery |
 | `DeliveryGuaranteeTest` | Storage failure mid-batch (Camel `AdviceWith`), checkpoint behaviour, replay |
-| `CompactionRouteTest` | Merge, dedup, late events, missing columns in older files, run lock |
+| `CompactionRouteTest` | Merge per partition, dedup, late events, missing columns in older files, run lock |
 | `ReferenceRouteTest` | Tables, definition versions, change detection, rejected definitions |
 | `DefinitionLintTest` | The definition and catalogue rules |
 | `ReportModelStandInTest` | End to end with DuckDB: counts against the producer's ground truth |
